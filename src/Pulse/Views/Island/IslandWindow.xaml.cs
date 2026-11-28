@@ -330,9 +330,10 @@ public sealed partial class IslandWindow : Window
 
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         WindowRoot.ActualThemeChanged += OnWindowRootActualThemeChanged;
-        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) &&
+            Win32WindowHelper.TryGetUiSettings() is { } uiSettings)
         {
-            SystemUiSettings.AnimationsEnabledChanged += OnSystemAnimationsEnabledChanged;
+            uiSettings.AnimationsEnabledChanged += OnSystemAnimationsEnabledChanged;
         }
         Closed += OnWindowClosed;
         UpdateBatteryChargingAnimation();
@@ -894,9 +895,10 @@ public sealed partial class IslandWindow : Window
         _isDotAnimating = false;
         StopRenderLoop();
         WindowRoot.ActualThemeChanged -= OnWindowRootActualThemeChanged;
-        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) &&
+            Win32WindowHelper.TryGetUiSettings() is { } uiSettings)
         {
-            SystemUiSettings.AnimationsEnabledChanged -= OnSystemAnimationsEnabledChanged;
+            uiSettings.AnimationsEnabledChanged -= OnSystemAnimationsEnabledChanged;
         }
         if (ExpandedPanelsHost is not null)
         {

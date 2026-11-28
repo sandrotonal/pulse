@@ -98,7 +98,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         _hotkeyWarningProvider = hotkeyWarningProvider;
         _gitHubTokenStore = gitHubTokenStore;
         _dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
-        _themeIndex = _settingsService.Current.Theme switch { "Dark" => 1, "Light" => 2, _ => 0 };
+        _themeIndex = SettingsOptionMapper.ToThemeIndex(_settingsService.Current.Theme);
         RefreshMonitorOptions(_settingsService.Current.PreferredMonitorDeviceName);
         ApplyLocationCommand = new AsyncCommand(() => ApplyLocationAsync());
         ResetHorizontalOffsetCommand = new RelayCommand(() => HorizontalOffset = 0);
@@ -748,8 +748,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         EnableHoverExpand = settings.EnableHoverExpand;
         HoverExpandDelayMs = settings.HoverExpandDelayMs;
         AutoCollapseDelayMs = settings.AutoCollapseDelayMs;
-        CompactClickActionIndex = settings.CompactClickAction switch { "ActivateApp" => 1, "PlayPause" => 2, _ => 0 };
-        HoverActionIndex = settings.HoverAction == "ExpandCard" ? 1 : 0;
+        CompactClickActionIndex = SettingsOptionMapper.ToCompactClickActionIndex(settings.CompactClickAction);
+        HoverActionIndex = SettingsOptionMapper.ToHoverActionIndex(settings.HoverAction);
         AutoHideOnFullscreen = settings.AutoHideOnFullscreen;
         DynamicColorTint = settings.DynamicColorTint;
         ShowEqualizer = settings.ShowEqualizer;
@@ -758,8 +758,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         TransparencyLevel = settings.TransparencyLevel;
         ArtworkTintStrength = settings.ArtworkTintStrength;
         MotionSpeed = settings.MotionSpeed;
-        ThemeIndex = settings.Theme switch { "Dark" => 1, "Light" => 2, _ => 0 };
-        AnimationIndex = settings.AnimationIntensity switch { "Minimal" => 0, "Dynamic" => 2, _ => 1 };
+        ThemeIndex = SettingsOptionMapper.ToThemeIndex(settings.Theme);
+        AnimationIndex = SettingsOptionMapper.ToAnimationIndex(settings.AnimationIntensity);
         RefreshMonitorOptions(settings.PreferredMonitorDeviceName);
         TopOffset = settings.TopOffset;
         HorizontalOffset = settings.HorizontalOffset;
@@ -767,13 +767,13 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         ShowIdleClock = settings.ShowIdleClock;
         ShowIdleDate = settings.ShowIdleDate;
         ShowIdleWeather = settings.ShowIdleWeather;
-        ClockFormatIndex = settings.Use24HourClock ? 0 : 1;
-        TemperatureUnitIndex = string.Equals(settings.TemperatureUnit, "F", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        ClockFormatIndex = SettingsOptionMapper.ToClockFormatIndex(settings.Use24HourClock);
+        TemperatureUnitIndex = SettingsOptionMapper.ToTemperatureUnitIndex(settings.TemperatureUnit);
         FocusDefaultMinutes = settings.FocusDefaultMinutes;
         FocusBreakMinutes = settings.FocusBreakMinutes;
         FocusCustomMinutes = settings.FocusCustomMinutes;
         EnableGlobalHotkeys = settings.EnableGlobalHotkeys;
-        IdleLocationSourceIndex = settings.IdleLocationSource == "Manual" ? 1 : 0;
+        IdleLocationSourceIndex = SettingsOptionMapper.ToIdleLocationSourceIndex(settings.IdleLocationSource);
         IdleLocationCity = settings.IdleLocationCity;
         IdleLocationLatitude = settings.IdleLocationLatitude;
         IdleLocationLongitude = settings.IdleLocationLongitude;
@@ -1155,8 +1155,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             EnableHoverExpand = EnableHoverExpand,
             HoverExpandDelayMs = (int)Math.Round(HoverExpandDelayMs),
             AutoCollapseDelayMs = (int)Math.Round(AutoCollapseDelayMs),
-            CompactClickAction = CompactClickActionIndex switch { 1 => "ActivateApp", 2 => "PlayPause", _ => "Expand" },
-            HoverAction = HoverActionIndex == 1 ? "ExpandCard" : "Preview",
+            CompactClickAction = SettingsOptionMapper.FromCompactClickActionIndex(CompactClickActionIndex),
+            HoverAction = SettingsOptionMapper.FromHoverActionIndex(HoverActionIndex),
             AutoHideOnFullscreen = AutoHideOnFullscreen,
             DynamicColorTint = DynamicColorTint,
             ShowEqualizer = ShowEqualizer,
@@ -1165,8 +1165,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             TransparencyLevel = (int)Math.Round(TransparencyLevel),
             ArtworkTintStrength = (int)Math.Round(ArtworkTintStrength),
             MotionSpeed = (int)Math.Round(MotionSpeed),
-            Theme = ThemeIndex switch { 1 => "Dark", 2 => "Light", _ => "System" },
-            AnimationIntensity = AnimationIndex switch { 0 => "Minimal", 2 => "Dynamic", _ => "Normal" },
+            Theme = SettingsOptionMapper.FromThemeIndex(ThemeIndex),
+            AnimationIntensity = SettingsOptionMapper.FromAnimationIndex(AnimationIndex),
             PreferredMonitorDeviceName = _preferredMonitorDeviceName,
             TopOffset = (int)Math.Round(TopOffset),
             HorizontalOffset = (int)Math.Round(HorizontalOffset),
@@ -1174,13 +1174,13 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             ShowIdleClock = ShowIdleClock,
             ShowIdleDate = ShowIdleDate,
             ShowIdleWeather = ShowIdleWeather,
-            Use24HourClock = ClockFormatIndex == 0,
-            TemperatureUnit = TemperatureUnitIndex == 1 ? "F" : "C",
+            Use24HourClock = SettingsOptionMapper.FromClockFormatIndex(ClockFormatIndex),
+            TemperatureUnit = SettingsOptionMapper.FromTemperatureUnitIndex(TemperatureUnitIndex),
             FocusDefaultMinutes = (int)Math.Round(FocusDefaultMinutes),
             FocusBreakMinutes = (int)Math.Round(FocusBreakMinutes),
             FocusCustomMinutes = (int)Math.Round(FocusCustomMinutes),
             EnableGlobalHotkeys = EnableGlobalHotkeys,
-            IdleLocationSource = IdleLocationSourceIndex == 1 ? "Manual" : "Auto",
+            IdleLocationSource = SettingsOptionMapper.FromIdleLocationSourceIndex(IdleLocationSourceIndex),
             IdleLocationCity = IdleLocationCity,
             IdleLocationLatitude = IdleLocationLatitude,
             IdleLocationLongitude = IdleLocationLongitude,

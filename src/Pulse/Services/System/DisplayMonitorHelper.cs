@@ -34,8 +34,8 @@ internal static class DisplayMonitorHelper
         IntPtr Handle,
         string DeviceName,
         bool IsPrimary,
-        Rect MonitorRect,
-        Rect WorkRect);
+        Win32WindowHelper.Win32Rect MonitorRect,
+        Win32WindowHelper.Win32Rect WorkRect);
 
     public static IReadOnlyList<DisplayMonitorOption> GetMonitorOptions(string? currentSelection)
     {
@@ -101,12 +101,12 @@ internal static class DisplayMonitorHelper
     public static bool TryGetCursorMonitorHandle(out IntPtr hMonitor)
     {
         hMonitor = IntPtr.Zero;
-        if (!GetCursorPos(out var pt))
+        if (!Win32WindowHelper.GetCursorPos(out var pt))
         {
             return false;
         }
 
-        hMonitor = MonitorFromPoint(pt, MonitorDefaultToNearest);
+        hMonitor = Win32WindowHelper.MonitorFromPoint(pt, MonitorDefaultToNearest);
         return hMonitor != IntPtr.Zero;
     }
 
@@ -118,9 +118,9 @@ internal static class DisplayMonitorHelper
         PhysicalMonitor? selected = null;
         if (string.Equals(preferredDeviceName, FollowCursorDeviceToken, StringComparison.OrdinalIgnoreCase))
         {
-            if (GetCursorPos(out var cursorPt))
+            if (Win32WindowHelper.GetCursorPos(out var cursorPt))
             {
-                var cursorMonitor = MonitorFromPoint(cursorPt, MonitorDefaultToPrimary);
+                var cursorMonitor = Win32WindowHelper.MonitorFromPoint(cursorPt, MonitorDefaultToPrimary);
                 selected = FindByHandleOrInfo(monitors, cursorMonitor);
             }
         }
@@ -139,8 +139,8 @@ internal static class DisplayMonitorHelper
         if (selected is null)
         {
             var fallbackHandle = hwnd != IntPtr.Zero
-                ? MonitorFromWindow(hwnd, MonitorDefaultToPrimary)
-                : MonitorFromPoint(default, MonitorDefaultToPrimary);
+                ? Win32WindowHelper.MonitorFromWindow(hwnd, MonitorDefaultToPrimary)
+                : Win32WindowHelper.MonitorFromPoint(default, MonitorDefaultToPrimary);
             selected = FindByHandleOrInfo(monitors, fallbackHandle);
         }
 
@@ -150,13 +150,13 @@ internal static class DisplayMonitorHelper
         }
 
         double dpiScale = 1.0;
-        if (GetDpiForMonitor(chosen.Handle, MdtEffectiveDpi, out var dpiX, out _) == 0 && dpiX > 0)
+        if (Win32WindowHelper.GetDpiForMonitor(chosen.Handle, MdtEffectiveDpi, out var dpiX, out _) == 0 && dpiX > 0)
         {
             dpiScale = dpiX / 96.0;
         }
         else if (hwnd != IntPtr.Zero)
         {
-            dpiScale = Math.Max(1u, GetDpiForWindow(hwnd)) / 96.0;
+            dpiScale = Win32WindowHelper.GetEffectiveDpiScale(hwnd);
         }
 
         target = new MonitorTargetInfo(
@@ -196,7 +196,7 @@ internal static class DisplayMonitorHelper
     private static List<PhysicalMonitor> EnumeratePhysicalMonitors()
     {
         var collected = new List<PhysicalMonitor>(4);
-        EnumMonitorsDelegate callback = (hMonitor, _, _, _) =>
+        Win32WindowHelper.EnumMonitorsDelegate callback = (hMonitor, _, _, _) =>
         {
             if (TryReadMonitorInfo(hMonitor, out var monitor))
             {
@@ -207,7 +207,7 @@ internal static class DisplayMonitorHelper
 
         try
         {
-            _ = EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, callback, IntPtr.Zero);
+            _ = Win32WindowHelper.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, callback, IntPtr.Zero);
         }
         finally
         {
@@ -231,8 +231,12 @@ internal static class DisplayMonitorHelper
 
     private static bool TryReadMonitorInfo(IntPtr hMonitor, out PhysicalMonitor monitor)
     {
-        var info = new MonitorInfoEx { Size = Marshal.SizeOf<MonitorInfoEx>(), DeviceName = string.Empty };
-        if (!GetMonitorInfo(hMonitor, ref info))
+        var info = new Win32WindowHelper.MonitorInfoEx
+        {
+            Size = Marshal.SizeOf<Win32WindowHelper.MonitorInfoEx>(),
+            DeviceName = string.Empty
+        };
+        if (!Win32WindowHelper.GetMonitorInfo(hMonitor, ref info))
         {
             monitor = default;
             return false;
@@ -241,46 +245,6 @@ internal static class DisplayMonitorHelper
         var isPrimary = (info.Flags & MonitorInfoFPrimary) != 0;
         monitor = new PhysicalMonitor(hMonitor, info.DeviceName ?? string.Empty, isPrimary, info.Monitor, info.WorkArea);
         return true;
-    }
-
-    private delegate bool EnumMonitorsDelegate(IntPtr hMonitor, IntPtr hdcMonitor, IntPtr lprcMonitor, IntPtr dwData);
-
-    [DllImport("user32.dll")]
-    private static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr lprcClip, EnumMonitorsDelegate lpfnEnum, IntPtr dwData);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MonitorInfoEx lpmi);
-
-    [DllImport("user32.dll")]
-    private static extern bool GetCursorPos(out Win32Point pt);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr MonitorFromPoint(Win32Point pt, uint dwFlags);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
-
-    [DllImport("user32.dll")]
-    private static extern uint GetDpiForWindow(IntPtr hwnd);
-
-    [DllImport("shcore.dll")]
-    private static extern int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Win32Point { public int X; public int Y; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Rect { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct MonitorInfoEx
-    {
-        public int Size;
-        public Rect Monitor;
-        public Rect WorkArea;
-        public uint Flags;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
-        public string DeviceName;
     }
 }
 

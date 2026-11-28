@@ -1,10 +1,10 @@
 using System.ComponentModel;
-using System.Runtime.InteropServices;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Pulse.Core.Services;
 using Pulse.Services.Glass;
+using Pulse.Services.System;
 using Pulse.ViewModels;
 using Windows.Graphics;
 
@@ -12,7 +12,6 @@ namespace Pulse.Views.Settings;
 
 public sealed partial class SettingsWindow : Window
 {
-    private const uint DwmwaUseImmersiveDarkMode = 20;
     private readonly IntPtr _hwnd;
 
     public SettingsWindow(SettingsViewModel viewModel)
@@ -68,6 +67,12 @@ public sealed partial class SettingsWindow : Window
 
     private void ConfigureTitleBarChrome()
     {
+        if (!AppWindowTitleBar.IsCustomizationSupported())
+        {
+            TitleBarDragRegion.Visibility = Visibility.Collapsed;
+            return;
+        }
+
         var titleBar = AppWindow.TitleBar;
         titleBar.ExtendsContentIntoTitleBar = true;
         titleBar.BackgroundColor = Microsoft.UI.Colors.Transparent;
@@ -95,7 +100,7 @@ public sealed partial class SettingsWindow : Window
 
     private void FitToWorkArea()
     {
-        var dpiScale = Math.Max(1u, GetDpiForWindow(_hwnd)) / 96.0;
+        var dpiScale = Win32WindowHelper.GetEffectiveDpiScale(_hwnd);
         var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         var margin = (int)Math.Round(16 * dpiScale);
 
@@ -182,7 +187,7 @@ public sealed partial class SettingsWindow : Window
         {
             if (_hwnd != IntPtr.Zero)
             {
-                _ = SetWindowPos(_hwnd, hwndNoTopMost, 0, 0, 0, 0, noMoveNoSizeNoActivate);
+                _ = Win32WindowHelper.SetWindowPos(_hwnd, hwndNoTopMost, 0, 0, 0, 0, noMoveNoSizeNoActivate);
             }
 
             var picker = new Windows.Storage.Pickers.FolderPicker();
@@ -203,7 +208,7 @@ public sealed partial class SettingsWindow : Window
         {
             if (_hwnd != IntPtr.Zero)
             {
-                _ = SetWindowPos(_hwnd, hwndTopMost, 0, 0, 0, 0, noMoveNoSizeNoActivate);
+                _ = Win32WindowHelper.SetWindowPos(_hwnd, hwndTopMost, 0, 0, 0, 0, noMoveNoSizeNoActivate);
             }
         }
     }
@@ -363,23 +368,22 @@ public sealed partial class SettingsWindow : Window
 
     private void UpdateTitleBarChrome(bool isLight)
     {
-        var titleBar = AppWindow.TitleBar;
-        titleBar.BackgroundColor = Microsoft.UI.Colors.Transparent;
-        titleBar.InactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
-        titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
-        titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
-        titleBar.ButtonForegroundColor = DesktopFrostService.ToColor(isLight ? 0xFF1C1C1Eu : 0xFFF5F5F7u);
-        titleBar.ButtonInactiveForegroundColor = DesktopFrostService.ToColor(isLight ? 0xFF5A5A60u : 0xFFA6AAB4u);
-        titleBar.ButtonHoverBackgroundColor = DesktopFrostService.ToColor(isLight ? 0x1A000000u : 0x1FFFFFFFu);
-        titleBar.ButtonHoverForegroundColor = DesktopFrostService.ToColor(isLight ? 0xFF000000u : 0xFFFFFFFFu);
-        titleBar.ButtonPressedBackgroundColor = DesktopFrostService.ToColor(isLight ? 0x29000000u : 0x33FFFFFFu);
-        titleBar.ButtonPressedForegroundColor = DesktopFrostService.ToColor(isLight ? 0xFF000000u : 0xFFFFFFFFu);
-
-        if (_hwnd != IntPtr.Zero)
+        if (AppWindowTitleBar.IsCustomizationSupported())
         {
-            var useDarkMode = isLight ? 0 : 1;
-            _ = DwmSetWindowAttribute(_hwnd, DwmwaUseImmersiveDarkMode, ref useDarkMode, sizeof(int));
+            var titleBar = AppWindow.TitleBar;
+            titleBar.BackgroundColor = Microsoft.UI.Colors.Transparent;
+            titleBar.InactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+            titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            titleBar.ButtonForegroundColor = DesktopFrostService.ToColor(isLight ? 0xFF1C1C1Eu : 0xFFF5F5F7u);
+            titleBar.ButtonInactiveForegroundColor = DesktopFrostService.ToColor(isLight ? 0xFF5A5A60u : 0xFFA6AAB4u);
+            titleBar.ButtonHoverBackgroundColor = DesktopFrostService.ToColor(isLight ? 0x1A000000u : 0x1FFFFFFFu);
+            titleBar.ButtonHoverForegroundColor = DesktopFrostService.ToColor(isLight ? 0xFF000000u : 0xFFFFFFFFu);
+            titleBar.ButtonPressedBackgroundColor = DesktopFrostService.ToColor(isLight ? 0x29000000u : 0x33FFFFFFu);
+            titleBar.ButtonPressedForegroundColor = DesktopFrostService.ToColor(isLight ? 0xFF000000u : 0xFFFFFFFFu);
         }
+
+        Win32WindowHelper.TrySetImmersiveDarkMode(_hwnd, !isLight);
     }
 
     private void OnActualThemeChanged(FrameworkElement sender, object args)
@@ -392,13 +396,4 @@ public sealed partial class SettingsWindow : Window
 
     public Task<bool> ExportSnapshotAsync(string outputPath)
         => DesktopFrostService.RenderElementToPngAsync(SettingsRoot, outputPath);
-
-    [DllImport("user32.dll")]
-    private static extern uint GetDpiForWindow(IntPtr hwnd);
-
-    [DllImport("dwmapi.dll", PreserveSig = true)]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, uint dwAttribute, ref int pvAttribute, int cbAttribute);
-
-    [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 }

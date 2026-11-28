@@ -98,36 +98,6 @@ public sealed partial class IslandWindow
         return HwndTopmost;
     }
 
-    private string? TryGetProcessNameFast(uint pid)
-    {
-        if (pid == 0)
-        {
-            return null;
-        }
-
-        var handle = OpenProcess(ProcessQueryLimitedInformation, false, pid);
-        if (handle == IntPtr.Zero)
-        {
-            return null;
-        }
-
-        try
-        {
-            var size = _processPathBuffer.Length;
-            if (QueryFullProcessImageName(handle, 0, _processPathBuffer, ref size) && size > 0)
-            {
-                var fullPath = new string(_processPathBuffer, 0, size);
-                return Path.GetFileNameWithoutExtension(fullPath);
-            }
-        }
-        finally
-        {
-            _ = CloseHandle(handle);
-        }
-
-        return null;
-    }
-
     private const uint ProcessQueryLimitedInformation = 0x1000;
     private readonly char[] _processPathBuffer = new char[512];
 
@@ -169,139 +139,79 @@ public sealed partial class IslandWindow
     }
 
     /// <summary>
-    /// Detects borderless/windowed fullscreen (most modern games): the foreground window
-    /// covers the whole monitor on the island's monitor, excluding cloaked UWP hosts,
-    /// transparent/no-activate overlays (NVIDIA, Game Bar, Vanguard), and desktop shells.
+    /// Captures the foreground window's identity and monitor geometry once per poll tick
+    /// so screenshot-overlay and borderless-fullscreen checks share a single Win32 inspection.
     /// </summary>
-    private bool IsBorderlessFullscreenForeground()
+    private bool TryBuildForegroundCandidate(out FullscreenWindowCandidate candidate, out bool isSameMonitorAsIsland)
     {
-        var foreground = GetForegroundWindow();
-        if (foreground == IntPtr.Zero || foreground == _hwnd) return false;
+        candidate = default!;
+        isSameMonitorAsIsland = false;
 
-        var isVisible = IsWindowVisible(foreground);
-        var isMinimized = IsIconic(foreground);
-        var isMaximized = IsZoomed(foreground);
+        var foreground = GetForegroundWindow();
+        if (foreground == IntPtr.Zero || foreground == _hwnd)
+        {
+            return false;
+        }
+
+        string? className = null;
+        var length = GetClassName(foreground, _classNameBuffer, _classNameBuffer.Length);
+        if (length > 0)
+        {
+            className = new string(_classNameBuffer, 0, length);
+        }
+
+        string? processName = null;
+        string? windowTitle = null;
+        try
+        {
+            _ = GetWindowThreadProcessId(foreground, out var pid);
+            processName = Win32WindowHelper.TryGetProcessNameFast(pid);
+        }
+        catch { }
+
+        try
+        {
+            var titleLen = GetWindowText(foreground, _titleBuffer, _titleBuffer.Length);
+            if (titleLen > 0)
+            {
+                windowTitle = new string(_titleBuffer, 0, titleLen);
+            }
+        }
+        catch { }
+
+        var fgMonitor = MonitorFromWindow(foreground, MonitorDefaultToNearest);
+        var islandMonitor = _hwnd != IntPtr.Zero ? MonitorFromWindow(_hwnd, MonitorDefaultToNearest) : IntPtr.Zero;
+        isSameMonitorAsIsland = islandMonitor == IntPtr.Zero || fgMonitor == IntPtr.Zero || fgMonitor == islandMonitor;
 
         var cloaked = 0;
         var cloakedResult = DwmGetWindowAttribute(foreground, DwmwaCloaked, ref cloaked, sizeof(int));
         var isCloaked = cloakedResult == 0 && cloaked != 0;
 
-        var exStyle = GetWindowLongPtr(foreground, GwlExStyle).ToInt64();
-
-        string? className = null;
-        var length = GetClassName(foreground, _classNameBuffer, _classNameBuffer.Length);
-        if (length > 0)
-        {
-            className = new string(_classNameBuffer, 0, length);
-        }
-
-        string? processName = null;
-        string? windowTitle = null;
-        try
-        {
-            _ = GetWindowThreadProcessId(foreground, out var pid);
-            processName = TryGetProcessNameFast(pid);
-        }
-        catch { }
-
-        try
-        {
-            var titleLen = GetWindowText(foreground, _titleBuffer, _titleBuffer.Length);
-            if (titleLen > 0)
-            {
-                windowTitle = new string(_titleBuffer, 0, titleLen);
-            }
-        }
-        catch { }
-
-        if (!GetWindowRect(foreground, out var windowRect)) return false;
-
-        var fgMonitor = MonitorFromWindow(foreground, MonitorDefaultToNearest);
-        if (fgMonitor == IntPtr.Zero) return false;
-
+        GetWindowRect(foreground, out var windowRect);
         var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-        if (!GetMonitorInfo(fgMonitor, ref info)) return false;
+        var hasMonitorInfo = fgMonitor != IntPtr.Zero && GetMonitorInfo(fgMonitor, ref info);
 
-        var islandMonitor = MonitorFromWindow(_hwnd, MonitorDefaultToNearest);
-        var isSameMonitor = islandMonitor == IntPtr.Zero || fgMonitor == islandMonitor;
-
-        var candidate = new FullscreenWindowCandidate(
+        candidate = new FullscreenWindowCandidate(
             Handle: foreground,
             OwnHandle: _hwnd,
             ClassName: className,
             ProcessName: processName,
             WindowTitle: windowTitle,
-            IsVisible: isVisible,
-            IsMinimized: isMinimized,
-            IsMaximized: isMaximized,
+            IsVisible: IsWindowVisible(foreground),
+            IsMinimized: IsIconic(foreground),
+            IsMaximized: IsZoomed(foreground),
             IsCloaked: isCloaked,
-            ExStyle: exStyle,
+            ExStyle: GetWindowLongPtr(foreground, GwlExStyle).ToInt64(),
             Left: windowRect.Left,
             Top: windowRect.Top,
             Right: windowRect.Right,
             Bottom: windowRect.Bottom,
-            MonitorLeft: info.Monitor.Left,
-            MonitorTop: info.Monitor.Top,
-            MonitorRight: info.Monitor.Right,
-            MonitorBottom: info.Monitor.Bottom,
-            IsSameMonitorAsIsland: isSameMonitor);
-
-        return FullscreenWindowEvaluator.IsBorderlessFullscreen(candidate);
-    }
-
-    private bool IsForegroundScreenshotOverlay()
-    {
-        var foreground = GetForegroundWindow();
-        if (foreground == IntPtr.Zero || foreground == _hwnd) return false;
-
-        string? className = null;
-        var length = GetClassName(foreground, _classNameBuffer, _classNameBuffer.Length);
-        if (length > 0)
-        {
-            className = new string(_classNameBuffer, 0, length);
-        }
-
-        string? processName = null;
-        string? windowTitle = null;
-        try
-        {
-            _ = GetWindowThreadProcessId(foreground, out var pid);
-            processName = TryGetProcessNameFast(pid);
-        }
-        catch { }
-
-        try
-        {
-            var titleLen = GetWindowText(foreground, _titleBuffer, _titleBuffer.Length);
-            if (titleLen > 0)
-            {
-                windowTitle = new string(_titleBuffer, 0, titleLen);
-            }
-        }
-        catch { }
-
-        var candidate = new FullscreenWindowCandidate(
-            Handle: foreground,
-            OwnHandle: _hwnd,
-            ClassName: className,
-            ProcessName: processName,
-            WindowTitle: windowTitle,
-            IsVisible: true,
-            IsMinimized: false,
-            IsMaximized: false,
-            IsCloaked: false,
-            ExStyle: 0,
-            Left: 0,
-            Top: 0,
-            Right: 0,
-            Bottom: 0,
-            MonitorLeft: 0,
-            MonitorTop: 0,
-            MonitorRight: 0,
-            MonitorBottom: 0,
-            IsSameMonitorAsIsland: true);
-
-        return FullscreenWindowEvaluator.IsScreenshotOverlay(candidate);
+            MonitorLeft: hasMonitorInfo ? info.Monitor.Left : 0,
+            MonitorTop: hasMonitorInfo ? info.Monitor.Top : 0,
+            MonitorRight: hasMonitorInfo ? info.Monitor.Right : 0,
+            MonitorBottom: hasMonitorInfo ? info.Monitor.Bottom : 0,
+            IsSameMonitorAsIsland: isSameMonitorAsIsland);
+        return true;
     }
 
     private bool IsForegroundMonitorSameAsIsland()
@@ -420,29 +330,20 @@ public sealed partial class IslandWindow
             var rawIsFullscreen = false;
             try
             {
-                if (!IsForegroundScreenshotOverlay())
+                if (TryBuildForegroundCandidate(out var candidate, out var isSameMonitor) &&
+                    !FullscreenWindowEvaluator.IsScreenshotOverlay(candidate))
                 {
-                    if (SHQueryUserNotificationState(out var state) == 0)
+                    if (SHQueryUserNotificationState(out var state) == 0 &&
+                        state == FullscreenNotificationState.RunningD3DFullScreen)
                     {
-                        if (state == FullscreenNotificationState.RunningD3DFullScreen)
-                        {
-                            rawIsFullscreen = IsForegroundMonitorSameAsIsland();
-                        }
-                        else if (FullscreenNotificationState.IsFullscreen(state))
-                        {
-                            // Busy (2) or PresentationMode (4) can occur during Windows boot, user logon,
-                            // or Focus Assist/DND. Never auto-hide for desktop/taskbar/explorer.
-                            // Only hide if an actual foreground window is verified covering the monitor.
-                            rawIsFullscreen = IsBorderlessFullscreenForeground();
-                        }
-                        else
-                        {
-                            rawIsFullscreen = IsBorderlessFullscreenForeground();
-                        }
+                        rawIsFullscreen = isSameMonitor;
                     }
                     else
                     {
-                        rawIsFullscreen = IsBorderlessFullscreenForeground();
+                        // Busy (2) or PresentationMode (4) can occur during Windows boot, user logon,
+                        // or Focus Assist/DND. Only hide if the foreground window actually covers the monitor.
+                        rawIsFullscreen = candidate.MonitorRight > candidate.MonitorLeft &&
+                                          FullscreenWindowEvaluator.IsBorderlessFullscreen(candidate);
                     }
                 }
             }
@@ -905,13 +806,7 @@ public sealed partial class IslandWindow
             | WsExToolWindow | WsExTopmost | WsExNoActivate;
         SetWindowLongPtr(_hwnd, GwlExStyle, new IntPtr(newExStyle));
 
-        // Remove DWM border line
-        int dwmBorderNone = unchecked((int)0xFFFFFFFE); // DWMWA_COLOR_NONE
-        DwmSetWindowAttribute(_hwnd, 34, ref dwmBorderNone, sizeof(int)); // 34 = DWMWA_BORDER_COLOR
-
-        // Disable rounded DWM outer corners
-        int doNotRound = 1; // DWMWCP_DONOTROUND
-        DwmSetWindowAttribute(_hwnd, 33, ref doNotRound, sizeof(int)); // 33 = DWMWA_WINDOW_CORNER_PREFERENCE
+        Win32WindowHelper.TryStripWin11BordersAndRounding(_hwnd);
 
         var insertAfter = GetTargetZOrderInsertAfter(out var skipZOrder);
         SetWindowPos(_hwnd, insertAfter, 0, 0, 0, 0,

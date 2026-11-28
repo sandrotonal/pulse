@@ -244,8 +244,6 @@ public sealed partial class PulseSeekBar : UserControl
         Canvas.SetLeft(ScrubTooltip, tooltipLeft);
     }
 
-    private static readonly global::Windows.UI.ViewManagement.UISettings SeekBarUiSettings = new();
-
     private void SetTooltipVisibility(bool visible)
     {
         if (ScrubTooltip is null)
@@ -253,7 +251,7 @@ public sealed partial class PulseSeekBar : UserControl
             return;
         }
 
-        if (!SeekBarUiSettings.AnimationsEnabled)
+        if (Pulse.Services.System.Win32WindowHelper.IsReducedMotionEnabled())
         {
             try
             {
