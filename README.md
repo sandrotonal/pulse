@@ -254,4 +254,5 @@ Contributions are always welcome. Feel free to open issues, submit pull requests
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the MIT License. See `LICENSE` for more [![Securify Security Status](https://img.shields.io/badge/securify-verified-green?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIlMjM1OGE2ZmYiPjxwYXRoIGQ9Ik0gMTI4IDE5MiBMIDEyOCAyNTYgTCA2NC41IDI1NiBMIDMyIDIyMyBMIDAgMTkyIEwgMCAxMjggTCA2NCAxMjggWiBNIDI1NiAxOTIgTCAyNTYgMjU2IEwgMTkyLjUgMjU2IEwgMTYwIDIyMyBMIDEyOCAxOTIgTCAxMjggMTI4IEwgMTkyIDEyOCBaIE0gMTI4IDY0IEwgMTI4IDEyOCBMIDY0LjUgMTI4IEwgMzIgOTUgTCAwIDY0IEwgMCAwIEwgNjQgMCBaIE0gMjU2IDY0IEwgMjU2IDEyOCBMIDE5Mi41IDEyOCBMIDE2MCA5NSBMIDEyOCA2NCBMIDEyOCAwIEwgMTkyIDAgWiIvPjwvc3ZnPg==)](https://securify.dev)
+
