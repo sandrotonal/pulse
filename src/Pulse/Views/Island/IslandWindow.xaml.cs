@@ -118,6 +118,8 @@ public sealed partial class IslandWindow : Window
     private int _displaySettlePassesRemaining;
     private long _hideShowGeneration;
     private long _frostGeneration;
+    private bool _frostRefreshPending;
+    private int _frostRetryCount;
     private bool _hasFrostBitmap;
     private readonly FullscreenStabilityTracker _fullscreenTracker = new(exitConfirmationThreshold: 2);
     private readonly long _launchTicks = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -253,7 +255,7 @@ public sealed partial class IslandWindow : Window
 
         _fullscreenPollTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _fullscreenPollTimer.Interval = TimeSpan.FromSeconds(1);
-        _fullscreenPollTimer.Tick += (_, _) => PollFullscreenState();
+        _fullscreenPollTimer.Tick += OnFullscreenPollTimerTick;
         UpdateBackgroundPollTimerState();
 
         _activeDimensionSpring = _springNormal;
@@ -349,7 +351,7 @@ public sealed partial class IslandWindow : Window
 
         if (FocusProgressTrack is not null)
         {
-            FocusProgressTrack.SizeChanged += (_, _) => UpdateFocusProgressFill();
+            FocusProgressTrack.SizeChanged += OnFocusProgressTrackSizeChanged;
         }
 
         if (SystemVolumeSlider is not null)
@@ -367,17 +369,25 @@ public sealed partial class IslandWindow : Window
         // Guard against Z-order demotion and self-heal any stuck WinUI/pointer/hit-test state.
         _topmostGuardTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _topmostGuardTimer.Interval = TimeSpan.FromMilliseconds(3000);
-        _topmostGuardTimer.Tick += (_, _) =>
-        {
-            ReassertTopmost();
-            RecoverStuckInteractionStateIfNeeded();
-        };
+        _topmostGuardTimer.Tick += OnTopmostGuardTimerTick;
         _topmostGuardTimer.Start();
 
         if (_viewModel.IsPlaying && _viewModel.ShowEqualizer)
         {
             StartEqualizerWave();
         }
+    }
+
+    private void OnFullscreenPollTimerTick(DispatcherQueueTimer sender, object args)
+        => PollFullscreenState();
+
+    private void OnFocusProgressTrackSizeChanged(object sender, SizeChangedEventArgs e)
+        => UpdateFocusProgressFill();
+
+    private void OnTopmostGuardTimerTick(DispatcherQueueTimer sender, object args)
+    {
+        ReassertTopmost();
+        RecoverStuckInteractionStateIfNeeded();
     }
 
     public XamlRoot IslandXamlRoot => WindowRoot.XamlRoot;
@@ -442,6 +452,11 @@ public sealed partial class IslandWindow : Window
         _lastWindowRegion = null;
         UpdateWindowRegion(_currentPillWidth, _currentPillHeight, _currentCornerRadius > 0 ? _currentCornerRadius : 20.0, forceRedraw: true);
         ReassertTopmost();
+
+        if (_glassEnabled && !_hasFrostBitmap)
+        {
+            ScheduleFrostRefresh(delayMs: 260);
+        }
     }
 
     public void HideIslandAnimated(bool showAnchor = true)
@@ -464,11 +479,9 @@ public sealed partial class IslandWindow : Window
         _longPressTriggered = false;
         _viewModel.IsDragHovering = false;
         _viewModel.EventRouter.SetPresentationPaused(true);
-
-        if (!showAnchor)
-        {
-            StopAmbientAnimations();
-        }
+        _viewModel.SetPresentationHidden(true);
+        _topmostGuardTimer?.Stop();
+        StopAmbientAnimations();
 
         if (ReducedMotion)
         {
@@ -618,6 +631,11 @@ public sealed partial class IslandWindow : Window
         // Clear any leftover Composition hide opacity override before recalculating layout and resuming alerts.
         ResetDetachedVisualOpacity(1f);
         _viewModel.EventRouter.SetPresentationPaused(_sessionLocked);
+        _viewModel.SetPresentationHidden(false);
+        if (!_sessionLocked)
+        {
+            _topmostGuardTimer?.Start();
+        }
 
         // Self-heal hit-test / pointer locks whenever showing/unhiding.
         _isInteractingWithControl = false;
@@ -893,7 +911,20 @@ public sealed partial class IslandWindow : Window
         _isDimensionAnimating = false;
         _isPageAnimating = false;
         _isDotAnimating = false;
+        StopAmbientAnimations();
         StopRenderLoop();
+        if (_fullscreenPollTimer is not null)
+        {
+            _fullscreenPollTimer.Tick -= OnFullscreenPollTimerTick;
+        }
+        if (_topmostGuardTimer is not null)
+        {
+            _topmostGuardTimer.Tick -= OnTopmostGuardTimerTick;
+        }
+        if (FocusProgressTrack is not null)
+        {
+            FocusProgressTrack.SizeChanged -= OnFocusProgressTrackSizeChanged;
+        }
         WindowRoot.ActualThemeChanged -= OnWindowRootActualThemeChanged;
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) &&
             Win32WindowHelper.TryGetUiSettings() is { } uiSettings)
@@ -1164,7 +1195,10 @@ public sealed partial class IslandWindow : Window
                 {
                     _viewModel.Collapse();
                 }
-                UpdateStateLayout(_viewModel.CurrentIslandState, animated: !_isIslandHidden);
+                else
+                {
+                    UpdateStateLayout(_viewModel.CurrentIslandState, animated: !_isIslandHidden);
+                }
             }
         }
         else if (e.PropertyName == nameof(IslandViewModel.IsFileOperationActive))

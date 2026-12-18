@@ -267,4 +267,73 @@ public sealed class EventRouterTests
         await Task.Delay(360);
         Assert.Null(router.CurrentActiveEvent);
     }
+
+    [Fact]
+    public async Task BurstToasts_PausePreemptedTimer_SoEarlierToastRemainsAfterLatestExpires()
+    {
+        using var router = new EventRouter();
+        var first = new SystemNotificationEvent(
+            "toast_1",
+            EventCategory.SystemToast,
+            "First",
+            "Body 1",
+            "\uE7E7",
+            EventPriority.Informational,
+            DisplayDuration: TimeSpan.FromMilliseconds(220));
+        var second = new SystemNotificationEvent(
+            "toast_2",
+            EventCategory.SystemToast,
+            "Second",
+            "Body 2",
+            "\uE7E7",
+            EventPriority.Informational,
+            DisplayDuration: TimeSpan.FromMilliseconds(220));
+
+        router.Publish(first);
+        Assert.Equal("toast_1", router.CurrentActiveEvent?.Id);
+
+        // Preempt first toast before it expires
+        await Task.Delay(60);
+        router.Publish(second);
+        Assert.Equal("toast_2", router.CurrentActiveEvent?.Id);
+
+        // Wait for second toast to expire (~220ms); first toast must resume instead of expiring simultaneously
+        await Task.Delay(290);
+        Assert.Equal("toast_1", router.CurrentActiveEvent?.Id);
+
+        // Wait for first toast's remaining duration (~160ms) to expire
+        await Task.Delay(250);
+        Assert.Null(router.CurrentActiveEvent);
+    }
+
+    [Fact]
+    public async Task LockUserInteraction_PausesActiveTimer_UntilUnlocked()
+    {
+        using var router = new EventRouter();
+        var toast = new SystemNotificationEvent(
+            "toast_locked",
+            EventCategory.SystemToast,
+            "Locked",
+            "Body",
+            "\uE7E7",
+            EventPriority.Informational,
+            DisplayDuration: TimeSpan.FromMilliseconds(180));
+
+        router.Publish(toast);
+        Assert.Equal("toast_locked", router.CurrentActiveEvent?.Id);
+
+        await Task.Delay(40);
+        router.LockUserInteraction();
+
+        // Wait longer than DisplayDuration while user interaction is locked
+        await Task.Delay(260);
+        Assert.Equal("toast_locked", router.CurrentActiveEvent?.Id);
+
+        // Unlocking resumes remaining ~140ms duration, then dismisses cleanly
+        router.UnlockUserInteraction();
+        Assert.Equal("toast_locked", router.CurrentActiveEvent?.Id);
+
+        await Task.Delay(260);
+        Assert.Null(router.CurrentActiveEvent);
+    }
 }

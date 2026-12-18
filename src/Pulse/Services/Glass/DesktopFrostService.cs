@@ -47,6 +47,18 @@ internal static class DesktopFrostService
     public static SolidColorBrush CreateBrush(uint argb)
         => new(ToColor(argb));
 
+    public static SolidColorBrush SetSolidColorBrush(Microsoft.UI.Xaml.Media.Brush? existing, uint argb)
+    {
+        var color = ToColor(argb);
+        if (existing is SolidColorBrush brush)
+        {
+            brush.Color = color;
+            return brush;
+        }
+
+        return new SolidColorBrush(color);
+    }
+
     public static void UpdateBrush(ResourceDictionary resources, string key, uint argb)
     {
         var color = ToColor(argb);

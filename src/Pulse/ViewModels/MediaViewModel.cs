@@ -525,9 +525,22 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
         }
     }
 
+    private bool _presentationPaused;
+
+    public void SetPresentationPaused(bool paused)
+    {
+        if (_disposed || _presentationPaused == paused)
+        {
+            return;
+        }
+
+        _presentationPaused = paused;
+        UpdatePlaybackTickerState();
+    }
+
     private void UpdatePlaybackTickerState()
     {
-        if (_disposed)
+        if (_disposed || _presentationPaused)
         {
             _playbackTicker.Stop();
             return;

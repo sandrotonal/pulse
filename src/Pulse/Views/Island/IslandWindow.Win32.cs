@@ -374,12 +374,20 @@ public sealed partial class IslandWindow
                 !_viewModel.IsExpanded && !_isPointerOverSurface && !_isInteractingWithControl && !_viewModel.IsScrubbing)
             {
                 _autoHiddenForFullscreen = true;
+                if (_fullscreenPollTimer is not null)
+                {
+                    _fullscreenPollTimer.Interval = TimeSpan.FromMilliseconds(2500);
+                }
                 HideIslandAnimated(showAnchor: false);
                 return;
             }
             else if (!isFullscreen && (_autoHiddenForFullscreen || (wasFullscreen && _isIslandHidden)))
             {
                 _autoHiddenForFullscreen = false;
+                if (_fullscreenPollTimer is not null)
+                {
+                    _fullscreenPollTimer.Interval = TimeSpan.FromSeconds(1);
+                }
                 if (_isIslandHidden)
                 {
                     ShowIsland();
