@@ -14,6 +14,9 @@
 
 ---
 
+<img width="1344" height="756" alt="Gemini_Generated_Image" src="https://github.com/user-attachments/assets/3ffae313-3065-4835-9dbb-4e9d34c35c85" />
+
+
 <p>
   <img src="docs/images/island-idle.jpg" width="480" alt="Pulse smart idle strip showing live clock, Turkish date, and Istanbul weather with Liquid Glass glow" />
 </p>
