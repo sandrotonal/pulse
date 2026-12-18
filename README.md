@@ -15,6 +15,13 @@
 ---
 
 <p>
+  <img src="docs/images/island-expanded-media.jpg" width="520" alt="Pulse expanded media dashboard showing Spotify playback, album artwork glow, seek bar, synced lyrics, and transport controls" />
+</p>
+<p><em><strong>Expanded Media Dashboard:</strong> Adaptive artwork frost tinting, interactive drag-to-seek timeline, live synced <code>lrclib</code> lyrics (current + upcoming line), ±15s skip &amp; transport controls, and an audio route switcher button.</em></p>
+
+<br />
+
+<p>
   <img src="docs/images/island-idle.jpg" width="480" alt="Pulse smart idle strip showing live clock, Turkish date, and Istanbul weather with Liquid Glass glow" />
 </p>
 <p><em><strong>Smart Idle Strip &amp; Liquid Glass:</strong> Live clock, Turkish date, and local Open-Meteo weather inside a frosted, specular-rimmed capsule that adapts to your desktop background.</em></p>
