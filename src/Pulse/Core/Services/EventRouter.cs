@@ -117,7 +117,15 @@ public sealed class EventRouter : IEventRouter
     {
         lock (_syncRoot)
         {
+            if (_isDisposed || _isInteractionLocked) return;
+
             _isInteractionLocked = true;
+            if (CurrentActiveEvent is { } active &&
+                _events.TryGetValue(active.Id, out var entry) &&
+                ReferenceEquals(entry.Event, active))
+            {
+                PauseEntryTimer_NoLock(active.Id, entry, DateTimeOffset.UtcNow, removeIfExpired: false);
+            }
         }
     }
 
@@ -159,29 +167,10 @@ public sealed class EventRouter : IEventRouter
                 List<string>? completedIds = null;
                 foreach (var (id, entry) in _events)
                 {
-                    if (!entry.Event.DisplayDuration.HasValue)
+                    if (!PauseEntryTimer_NoLock(id, entry, now, removeIfExpired: false))
                     {
-                        continue;
-                    }
-
-                    if (entry.PresentedAtUtc.HasValue)
-                    {
-                        var total = entry.RemainingDuration ?? entry.Event.DisplayDuration.Value;
-                        var remaining = total - (now - entry.PresentedAtUtc.Value);
-                        entry.ExpirationTimer?.Dispose();
-                        entry.ExpirationTimer = null;
-                        entry.PresentedAtUtc = null;
-
-                        if (remaining <= TimeSpan.Zero)
-                        {
-                            completedIds ??= [];
-                            completedIds.Add(id);
-                        }
-                        else
-                        {
-                            entry.RemainingDuration = remaining;
-                            entry.QueuedAtUtc = now;
-                        }
+                        completedIds ??= [];
+                        completedIds.Add(id);
                     }
                 }
 
@@ -203,6 +192,34 @@ public sealed class EventRouter : IEventRouter
         }
     }
 
+    private bool PauseEntryTimer_NoLock(string id, TrackedEntry entry, DateTimeOffset now, bool removeIfExpired)
+    {
+        if (!entry.Event.DisplayDuration.HasValue || !entry.PresentedAtUtc.HasValue)
+        {
+            return true;
+        }
+
+        var total = entry.RemainingDuration ?? entry.Event.DisplayDuration.Value;
+        var remaining = total - (now - entry.PresentedAtUtc.Value);
+        entry.ExpirationTimer?.Dispose();
+        entry.ExpirationTimer = null;
+        entry.PresentedAtUtc = null;
+
+        if (remaining <= TimeSpan.Zero)
+        {
+            if (removeIfExpired)
+            {
+                _events.Remove(id);
+            }
+
+            return false;
+        }
+
+        entry.RemainingDuration = remaining;
+        entry.QueuedAtUtc = now;
+        return true;
+    }
+
     private bool UpdateActiveEvent_NoLock(DateTimeOffset now)
     {
         var previousActive = CurrentActiveEvent;
@@ -211,6 +228,14 @@ public sealed class EventRouter : IEventRouter
 
         if (!ReferenceEquals(previousActive, newActive))
         {
+            if (previousActive is not null &&
+                _events.TryGetValue(previousActive.Id, out var prevEntry) &&
+                ReferenceEquals(prevEntry.Event, previousActive))
+            {
+                // Pause preempted toast timer so burst notifications queue cleanly instead of expiring unseen.
+                PauseEntryTimer_NoLock(previousActive.Id, prevEntry, now, removeIfExpired: true);
+            }
+
             CurrentActiveEvent = newActive;
             _pendingNotifications.Enqueue(newActive);
             if (!_isDispatchingNotifications)

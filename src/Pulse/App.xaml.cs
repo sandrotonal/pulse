@@ -847,23 +847,13 @@ public partial class App : Application
         if (hwnd == IntPtr.Zero) return;
 
         const uint noMoveNoSizeNoActivate = 0x0001 | 0x0002 | 0x0010;
-        ShowWindow(hwnd, SwRestore);
+        Win32WindowHelper.ShowWindow(hwnd, Win32WindowHelper.SwRestore);
         // Stay above the always-on-top island, which would otherwise cover the settings header.
-        SetWindowPos(hwnd, HwndTopMost, 0, 0, 0, 0, noMoveNoSizeNoActivate);
-        SetForegroundWindow(hwnd);
+        Win32WindowHelper.SetWindowPos(hwnd, HwndTopMost, 0, 0, 0, 0, noMoveNoSizeNoActivate);
+        Win32WindowHelper.SetForegroundWindow(hwnd);
     }
 
-    private const int SwRestore = 9;
     private static readonly IntPtr HwndTopMost = new(-1);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool SetForegroundWindow(IntPtr hWnd);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
     private static extern uint GetCurrentThreadId();

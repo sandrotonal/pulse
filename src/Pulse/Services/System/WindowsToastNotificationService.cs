@@ -33,6 +33,8 @@ public sealed class WindowsToastNotificationService : IDisposable
     private bool _started;
     private bool _enabled;
     private ulong _lastKnownSignature;
+    private long _firstPendingScanTick;
+    private volatile bool _throttled;
     private volatile bool _disposed;
 
     public WindowsToastNotificationService(ISystemEventService systemEvents, ISettingsService settings)
@@ -83,7 +85,7 @@ public sealed class WindowsToastNotificationService : IDisposable
                 };
                 _watcher.Changed += OnDatabaseFileChanged;
                 _watcher.Created += OnDatabaseFileChanged;
-                _watcher.EnableRaisingEvents = _enabled;
+                _watcher.EnableRaisingEvents = false;
             }
             catch (Exception ex)
             {
@@ -95,15 +97,34 @@ public sealed class WindowsToastNotificationService : IDisposable
 
         if (_enabled)
         {
-            try
-            {
-                _pollTimer.Change(350, 350);
-            }
-            catch (ObjectDisposedException)
-            {
-            }
-
             _ = Task.Run(SeedBaselineOrderAsync);
+        }
+    }
+
+    /// <summary>
+    /// Slows fallback metadata polling while the island is hidden (e.g. fullscreen/game mode)
+    /// and restores responsive 350ms polling with an immediate catch-up scan when visible again.
+    /// </summary>
+    public void SetThrottled(bool throttled)
+    {
+        if (_disposed || _throttled == throttled)
+        {
+            return;
+        }
+
+        _throttled = throttled;
+        if (!_started || !_enabled || !_seeded)
+        {
+            return;
+        }
+
+        try
+        {
+            var intervalMs = throttled ? 2500 : 350;
+            _pollTimer.Change(throttled ? intervalMs : 50, intervalMs);
+        }
+        catch (ObjectDisposedException)
+        {
         }
     }
 
@@ -136,19 +157,6 @@ public sealed class WindowsToastNotificationService : IDisposable
         if (!_started)
         {
             return;
-        }
-
-        try
-        {
-            if (_watcher is not null)
-            {
-                _watcher.EnableRaisingEvents = true;
-            }
-
-            _pollTimer.Change(350, 350);
-        }
-        catch (ObjectDisposedException)
-        {
         }
 
         _ = Task.Run(SeedBaselineOrderAsync);
@@ -263,6 +271,20 @@ public sealed class WindowsToastNotificationService : IDisposable
                 return;
             }
 
+            var nowTick = Environment.TickCount64;
+            if (_debounceCts is not null)
+            {
+                // Cap debounce deferral at 150ms so continuous WPN DB writes cannot starve toast delivery.
+                if (nowTick - _firstPendingScanTick >= 150)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                _firstPendingScanTick = nowTick;
+            }
+
             prev = _debounceCts;
             nextCts = new CancellationTokenSource();
             _debounceCts = nextCts;
@@ -324,6 +346,22 @@ public sealed class WindowsToastNotificationService : IDisposable
             }
 
             _seeded = true;
+            if (!_disposed && _enabled && _started)
+            {
+                try
+                {
+                    if (_watcher is not null)
+                    {
+                        _watcher.EnableRaisingEvents = true;
+                    }
+
+                    var intervalMs = _throttled ? 2500 : 350;
+                    _pollTimer.Change(intervalMs, intervalMs);
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+            }
         }
         catch (ObjectDisposedException)
         {
@@ -370,10 +408,9 @@ public sealed class WindowsToastNotificationService : IDisposable
                 return;
             }
 
-            UpdateMetadataBaseline();
-
             if (!_seeded)
             {
+                UpdateMetadataBaseline();
                 if (TryQueryMaxOrder(out var maxOrder))
                 {
                     _lastSeenOrder = Math.Max(_lastSeenOrder, maxOrder);
@@ -385,6 +422,7 @@ public sealed class WindowsToastNotificationService : IDisposable
 
             if (!_enabled || !_settings.Current.SystemToastNotifications)
             {
+                UpdateMetadataBaseline();
                 if (TryQueryMaxOrder(out var skippedMax))
                 {
                     _lastSeenOrder = Math.Max(_lastSeenOrder, skippedMax);
@@ -393,7 +431,7 @@ public sealed class WindowsToastNotificationService : IDisposable
                 return;
             }
 
-            var toasts = ReadToastsAfterOrder(_lastSeenOrder);
+            var toasts = ReadToastsAfterOrder(_lastSeenOrder, out var readSucceeded);
             foreach (var (order, primaryId, payload) in toasts)
             {
                 if (order > _lastSeenOrder)
@@ -413,6 +451,17 @@ public sealed class WindowsToastNotificationService : IDisposable
                     parsed.Subtitle,
                     parsed.IconGlyph,
                     parsed.IsHighPriority);
+            }
+
+            // Only advance metadata signature when SQLite snapshot read succeeded and no batch overflow remains;
+            // transient lock failures keep signature stale so the next poll tick retries automatically.
+            if (readSucceeded && toasts.Count < 50)
+            {
+                UpdateMetadataBaseline();
+            }
+            else if (readSucceeded && toasts.Count >= 50)
+            {
+                ScheduleScan();
             }
         }
         catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
@@ -472,8 +521,9 @@ public sealed class WindowsToastNotificationService : IDisposable
         }
     }
 
-    private List<(long Order, string PrimaryId, byte[] Payload)> ReadToastsAfterOrder(long minOrder)
+    private List<(long Order, string PrimaryId, byte[] Payload)> ReadToastsAfterOrder(long minOrder, out bool readSucceeded)
     {
+        readSucceeded = false;
         var results = new List<(long Order, string PrimaryId, byte[] Payload)>();
         var tempDir = CreateSnapshotDirectory();
         if (tempDir is null)
@@ -525,6 +575,8 @@ public sealed class WindowsToastNotificationService : IDisposable
                 Marshal.Copy(blobPtr, payload, 0, blobLength);
                 results.Add((order, primaryId, payload));
             }
+
+            readSucceeded = true;
         }
         finally
         {
@@ -605,7 +657,16 @@ public sealed class WindowsToastNotificationService : IDisposable
         }
 
         CancelPendingScan();
-        _scanGate.Dispose();
+        try
+        {
+            if (_scanGate.Wait(200))
+            {
+                _scanGate.Dispose();
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+        }
     }
 
     // ---- winsqlite3.dll UTF-8 P/Invoke ----

@@ -1903,7 +1903,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
             return;
         }
 
-        if (!IsIdleContentVisible)
+        if (!IsIdleContentVisible || IsBackgroundPollingPaused)
         {
             _idleClockTimer?.Stop();
             _idleWeatherTimer?.Stop();
@@ -2025,7 +2025,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
             _idleWeather = null;
             _idleWeatherStale = false;
             _nextIdleWeatherAttemptUtc = DateTimeOffset.MinValue;
-            _idleWeatherCts?.Cancel();
+            try { _idleWeatherCts?.Cancel(); } catch (ObjectDisposedException) { }
             _idleWeatherRefreshPending = true;
         }
 
@@ -2302,6 +2302,9 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         ApplyOnUi(() => RefreshBattery(notify: true));
     }
 
+    private bool _isPresentationHidden;
+    private bool IsBackgroundPollingPaused => _isSessionLocked || _isPresentationHidden;
+
     public void SetSessionLocked(bool isLocked)
     {
         if (_disposed || _isSessionLocked == isLocked)
@@ -2309,9 +2312,34 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
             return;
         }
 
+        var wasPaused = IsBackgroundPollingPaused;
         _isSessionLocked = isLocked;
-        SetDeveloperSessionLocked(isLocked);
-        if (isLocked)
+        ApplyBackgroundPollingPauseState(wasPaused);
+    }
+
+    public void SetPresentationHidden(bool isHidden)
+    {
+        if (_disposed || _isPresentationHidden == isHidden)
+        {
+            return;
+        }
+
+        var wasPaused = IsBackgroundPollingPaused;
+        _isPresentationHidden = isHidden;
+        ApplyBackgroundPollingPauseState(wasPaused);
+    }
+
+    private void ApplyBackgroundPollingPauseState(bool wasPaused)
+    {
+        var paused = IsBackgroundPollingPaused;
+        Media.SetPresentationPaused(paused);
+        if (wasPaused == paused)
+        {
+            return;
+        }
+
+        SetDeveloperSessionLocked(paused);
+        if (paused)
         {
             _systemPollTimer?.Stop();
             _idleClockTimer?.Stop();
@@ -2348,7 +2376,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
 
     private void PollSystemState()
     {
-        if (_disposed || _isSessionLocked || _systemControl is null)
+        if (_disposed || IsBackgroundPollingPaused || _systemControl is null)
         {
             return;
         }
@@ -2365,7 +2393,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         {
             try
             {
-                if (_disposed || _isSessionLocked)
+                if (_disposed || IsBackgroundPollingPaused)
                 {
                     return;
                 }

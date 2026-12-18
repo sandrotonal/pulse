@@ -72,28 +72,8 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
         PreviousCommand = new AsyncCommand(() => _playbackController.PreviousAsync());
         PlayPauseCommand = new AsyncCommand(() => _playbackController.TogglePlayPauseAsync());
         NextCommand = new AsyncCommand(() => _playbackController.NextAsync());
-        SeekBackwardCommand = new AsyncCommand(async () =>
-        {
-            if (CurrentTrack is { Position: var pos, Duration: var dur })
-            {
-                var target = PlaybackPosition.Offset(pos, TimeSpan.FromSeconds(-15), dur);
-                _currentTrack = CurrentTrack with { Position = target };
-                OnPropertyChanged(nameof(PositionLabel));
-                OnPropertyChanged(nameof(SeekPercent));
-            }
-            await ExecuteSeekAsync(() => _playbackController.SeekBackwardAsync(TimeSpan.FromSeconds(15)));
-        });
-        SeekForwardCommand = new AsyncCommand(async () =>
-        {
-            if (CurrentTrack is { Position: var pos, Duration: var dur })
-            {
-                var target = PlaybackPosition.Offset(pos, TimeSpan.FromSeconds(15), dur);
-                _currentTrack = CurrentTrack with { Position = target };
-                OnPropertyChanged(nameof(PositionLabel));
-                OnPropertyChanged(nameof(SeekPercent));
-            }
-            await ExecuteSeekAsync(() => _playbackController.SeekForwardAsync(TimeSpan.FromSeconds(15)));
-        });
+        SeekBackwardCommand = new AsyncCommand(() => SeekByOffsetAsync(TimeSpan.FromSeconds(-15)));
+        SeekForwardCommand = new AsyncCommand(() => SeekByOffsetAsync(TimeSpan.FromSeconds(15)));
         ToggleShuffleCommand = new RelayCommand(() => IsShuffleEnabled = !IsShuffleEnabled);
         ToggleFavoriteCommand = new RelayCommand(() => IsFavorite = !IsFavorite);
         _mediaSessionService.CurrentTrackChanged += OnCurrentTrackChanged;
@@ -149,27 +129,25 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
     public bool HasTrack => CurrentTrack is not null;
     public bool IsPlaying => CurrentTrack?.PlaybackStatus == PlaybackStatus.Playing;
     public string AppDisplayName
+        => MediaAppIdentity.ResolveDisplayName(CurrentTrack?.SourceApplicationId);
+
+    public string AppBadgeText
+        => MediaAppIdentity.ResolveBadgeText(AppDisplayName);
+
+    private Task SeekByOffsetAsync(TimeSpan delta)
     {
-        get
+        if (CurrentTrack is { Position: var pos, Duration: var dur })
         {
-            var id = CurrentTrack?.SourceApplicationId ?? string.Empty;
-            if (id.Contains("Spotify", StringComparison.OrdinalIgnoreCase)) return "Spotify";
-            if (id.Contains("Chrome", StringComparison.OrdinalIgnoreCase)) return "Google Chrome";
-            if (id.Contains("Edge", StringComparison.OrdinalIgnoreCase)) return "Microsoft Edge";
-            if (id.Contains("AppleMusic", StringComparison.OrdinalIgnoreCase)) return "Apple Music";
-            if (id.Contains("YouTube", StringComparison.OrdinalIgnoreCase)) return "YouTube Music";
-            return !string.IsNullOrWhiteSpace(id) ? id : "Pulse";
+            var target = PlaybackPosition.Offset(pos, delta, dur);
+            _currentTrack = CurrentTrack with { Position = target };
+            OnPropertyChanged(nameof(PositionLabel));
+            OnPropertyChanged(nameof(SeekPercent));
         }
+
+        return delta < TimeSpan.Zero
+            ? ExecuteSeekAsync(() => _playbackController.SeekBackwardAsync(-delta))
+            : ExecuteSeekAsync(() => _playbackController.SeekForwardAsync(delta));
     }
-    public string AppBadgeText => AppDisplayName switch
-    {
-        "Spotify" => "S",
-        "YouTube Music" => "YT",
-        "Apple Music" => "AM",
-        "Google Chrome" => "C",
-        "Microsoft Edge" => "E",
-        _ => "P"
-    };
     public bool IsSpotify => CurrentTrack?.SourceApplicationId?.Contains("Spotify", StringComparison.OrdinalIgnoreCase) == true;
     public IslandState CurrentIslandState => _stateMachine.CurrentState;
     public bool IsIdle => CurrentIslandState == IslandState.Idle;
@@ -547,9 +525,22 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
         }
     }
 
+    private bool _presentationPaused;
+
+    public void SetPresentationPaused(bool paused)
+    {
+        if (_disposed || _presentationPaused == paused)
+        {
+            return;
+        }
+
+        _presentationPaused = paused;
+        UpdatePlaybackTickerState();
+    }
+
     private void UpdatePlaybackTickerState()
     {
-        if (_disposed)
+        if (_disposed || _presentationPaused)
         {
             _playbackTicker.Stop();
             return;

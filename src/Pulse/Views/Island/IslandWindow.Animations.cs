@@ -52,10 +52,8 @@ public sealed partial class IslandWindow
         _ => _dotSpringNormal
     };
 
-    private static readonly Windows.UI.ViewManagement.UISettings SystemUiSettings = new();
-
     /// <summary>Respects the Windows "animation effects" accessibility setting.</summary>
-    private static bool ReducedMotion => !SystemUiSettings.AnimationsEnabled;
+    private static bool ReducedMotion => Win32WindowHelper.IsReducedMotionEnabled();
 
     /// <summary>Normalized damped-spring easing curve evaluated over the animation duration.</summary>
     private static double SpringEase(double t, double damping)

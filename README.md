@@ -7,7 +7,7 @@
 [![NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
 [![WinUI 3](https://img.shields.io/badge/WinUI-3.0-0078D4?style=for-the-badge&logo=windows11)](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/)
 [![Windows App SDK](https://img.shields.io/badge/WindowsAppSDK-2.5.1-0078D4?style=for-the-badge)](https://github.com/microsoft/windowsappsdk)
-[![Tests](https://img.shields.io/badge/Tests-396%20Passing-30D158?style=for-the-badge)](tests/Pulse.Tests)
+[![Tests](https://img.shields.io/badge/Tests-423%20Passing-30D158?style=for-the-badge)](tests/Pulse.Tests)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
 *Pulse brings a sleek, GPU-animated Liquid Glass Dynamic Island experience to Windows 11 — combining native system media control, synced lyrics, adaptive album-art frost, a monochrome Pomodoro focus timer with Focus Auto-DND, a matching system control panel with one-tap Global Mic Mute, a NotchDrop-style cross-app Drop Shelf (with Screenshot-to-Shelf, Pinning, Quick Note, Quick Look, and offline Windows OCR), an opt-in **Git & GitHub Control Deck** (live branch/commit telemetry, Actions CI, Fetch/Pull, `+ PR Aç`, and 2-step PR Merge), real-time OS notifications, and a smart idle strip for time, date and weather.*
@@ -15,72 +15,37 @@
 ---
 
 <p>
-  <img src="docs/images/island-compact.png" width="340" alt="Pulse compact media pill capturing live Spotify playback with album art tint" />
+  <img src="docs/images/island-idle.jpg" width="480" alt="Pulse smart idle strip showing live clock, Turkish date, and Istanbul weather with Liquid Glass glow" />
 </p>
-<p><em><strong>Compact Media Pill:</strong> Live track artwork, artist/title metadata, play/pause toggle, and soft-blended artwork presentation without harsh borders inside a crisp GPU-clipped capsule.</em></p>
+<p><em><strong>Smart Idle Strip &amp; Liquid Glass:</strong> Live clock, Turkish date, and local Open-Meteo weather inside a frosted, specular-rimmed capsule that adapts to your desktop background.</em></p>
 
 <br />
 
 <p>
-  <img src="docs/images/island-expanded-media.png" width="480" alt="Pulse expanded media dashboard with album artwork, seek bar, synced lyrics, and transport controls" />
+  <img src="docs/images/island-split.jpg" width="480" alt="Pulse split island pairing compact media capsule with active Drop Shelf badge" />
 </p>
-<p><em><strong>Expanded Media Dashboard:</strong> Adaptive artwork frost tinting, interactive drag-to-seek timeline with floating hover/scrub timestamp preview tooltip, live synced <code>lrclib</code> lyrics (current + upcoming line), transport controls, and an AirPlay-style audio route switcher button. Tap the artwork to jump straight to the source app.</em></p>
+<p><em><strong>Split Island (Media + Drop Shelf):</strong> Live track artwork, artist/title metadata, play/pause toggle, and a detached Drop Shelf capsule showing staged item count—rendered seamlessly with GPU-clipped rounded geometry.</em></p>
 
 <br />
 
 <p>
-  <img src="docs/images/island-expanded-focus.png" width="480" alt="Pulse monochrome Pomodoro focus timer panel showing live countdown and presets" />
+  <img src="docs/images/island-expanded-system.jpg" width="480" alt="Pulse system controls panel with WASAPI volume slider, semantic charging battery indicator, and audio route switcher" />
 </p>
-<p><em><strong>Focus Timer Panel:</strong> Monochrome Pomodoro presets (25/50 min work, 5/15 min break), tabular live countdown digits, and a spring-animated progress hairline. Tap the countdown to configure custom durations from 1 to 180 minutes.</em></p>
+<p><em><strong>System &amp; Control Panel:</strong> Monochrome WASAPI master volume slider with mute toggle, one-tap Global Microphone Mute, semantic battery telemetry (green charging pulse, red low-battery warning), active Audio Output Endpoint switcher capsule (<code>Kulaklık / Hoparlör</code>), and live headphone status indicator.</em></p>
 
 <br />
 
 <p>
-  <img src="docs/images/island-expanded-system.png" width="480" alt="Pulse system controls panel with volume slider, battery percentage, audio switcher, and live headphone indicator" />
+  <img src="docs/images/island-expanded-shelf.jpg" width="480" alt="Pulse Drop Shelf panel staging dragged files and screenshots with pinning, drag-all, and ZIP packaging" />
 </p>
-<p><em><strong>System &amp; Control Panel:</strong> Monochrome WASAPI master volume slider with mute toggle, one-tap Global Microphone Mute with live muted indicator dot, semantic battery telemetry (green charging pulse, red low-battery warning), active Audio Output Endpoint switcher capsule (`Kulaklık / Hoparlör`), and live animated Headphone connection status indicator.</em></p>
+<p><em><strong>Drop Shelf (Apple NotchDrop Experience):</strong> Drag and drop files, screenshots, or text snippets straight to the island—or let OS screenshots land there automatically. Includes item Pinning (protected from Clear), inline Quick Note staging, in-island Quick Look preview, offline Windows OCR text extraction, full OLE drag-out (<code>Hepsini Sürükle</code>), and one-tap ZIP archive creation.</em></p>
 
 <br />
 
 <p>
-  <img src="docs/images/island-expanded-shelf.png" width="480" alt="Pulse Drop Shelf panel staging dragged files, screenshots, quick notes, and clipboard text with pinning, Quick Look, offline OCR, and ZIP packaging" />
-</p>
-<p><em><strong>Drop Shelf (Apple NotchDrop Experience):</strong> Drag and drop files, screenshots, or text snippets straight to the island—or let OS screenshots land there automatically. Includes item Pinning (protected from Clear), inline Quick Note staging, in-island Quick Look preview, offline Windows OCR text extraction from images, full OLE drag-out back to WhatsApp, Discord, VS Code, or Explorer, and one-tap ZIP archive creation.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-expanded-dev.png" width="480" alt="Pulse Git and GitHub developer workspace panel showing active branch, commit SHA chip, CI workflow status, Fetch/Pull sync, and Pull Requests with inline Merge" />
+  <img src="docs/images/island-expanded-dev.jpg" width="480" alt="Pulse Git and GitHub developer workspace panel showing active branch, commit SHA chip, CI workflow status, Fetch sync, and Pull Requests" />
 </p>
 <p><em><strong>Developer Workspace (Git &amp; GitHub Control Deck):</strong> Opt-in 5th panel featuring authentic Git/GitHub vector iconography, live branch &amp; dirty-file counts, click-to-copy Commit SHA, GitHub Actions CI run status, safe one-click <code>Fetch</code> / <code>Pull (ff-only)</code>, direct <code>+ PR Aç</code> compare launch, open PR list with 2-step inline <code>Merge → Onayla?</code>, and Terminal / VS Code / GitHub quick launchers.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-expanded-dev-guide.png" width="480" alt="Pulse in-island 2x2 Git and GitHub quick usage guide card" />
-</p>
-<p><em><strong>In-Island Interactive Guide:</strong> Accessible anytime from the Dev panel (<code>?</code>) or empty state—a scannable 2×2 workflow overview covering repository linking, live commit/CI monitoring, sync/PR creation, and 2-step PR merging.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-split.png" width="360" alt="Pulse split island pairing compact media capsule with active focus timer capsule" />
-</p>
-<p><em><strong>Split Island:</strong> When media playback and a focus session run concurrently, the island morphs cleanly into paired media and timer capsules. Clicking the detached timer opens the Focus panel.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/settings-dark.png" width="560" alt="Pulse Settings window in Dark theme showing island behavior and idle display switches" />
-</p>
-<p><em><strong>Settings (Dark Theme):</strong> Live hover-expand controls, delay slider, auto-collapse, fullscreen auto-hide, equalizer waves, and independent idle strip toggles.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/settings-notifications.png" width="560" alt="Pulse Settings window in Light theme showing notification categories and theme selector" />
-</p>
-<p><em><strong>Settings (Light Theme &amp; Notifications):</strong> Full Light/Dark parity with per-category toggles for hardware volume HUD, power events, downloads, Windows toast mirroring, Bluetooth devices, focus chime, and theme/glass controls.</em></p>
 
 ---
 
@@ -106,7 +71,7 @@
 - **Single-Instance Guard & Tray Integration**: Re-launching Pulse brings up the existing instance, `--settings` routes directly to a single Settings window, global hotkeys (`Win+Alt+I`, `Win+Shift+F`), unstealable topmost `WM_WINDOWPOSCHANGING` handling, Windows Startup registry management, and full Reduced Motion compliance.
 - **Developer Workspace (Git & GitHub Control Deck)**: Opt-in 5th island panel with zero-CPU `.git` metadata monitoring (`FileSystemWatcher` + bounded `git --no-optional-locks` queries) and ETag-cached GitHub REST API integration (`GitHubWorkspaceService`). Displays live branch, working-tree delta & `↑/↓` divergence, click-to-copy commit SHA, GitHub Actions CI status, safe `Fetch` / `Pull (ff-only)` sync, `+ PR Aç` compare launcher, open Pull Requests with 2-step `Merge → Onayla?` confirmation, Windows Credential Manager encrypted PAT storage, and Terminal / VS Code / Explorer quick actions.
 - **Coordinated Z-Order & Zero-Jitter Settings Sync**: Diff-based settings propagation eliminates unnecessary frost re-captures and layout resets when editing settings; Settings window remains reliably above the island (`SetCompanionAboveWindow`), with occlusion-aware pointer checks (`WindowFromPoint` + `GetAncestor`) preventing unintended hover/collapse loops.
-- **Unit Tested Architecture**: Clean MVVM separation with platform-decoupled core state, animation layout, Liquid Glass math, developer Git/GitHub parsers, and weather services (**396 automated xUnit tests**).
+- **Unit Tested Architecture**: Clean MVVM separation with platform-decoupled core state, animation layout, Liquid Glass math, developer Git/GitHub parsers, and weather services (**423 automated xUnit tests**).
 
 ---
 
@@ -231,7 +196,7 @@ pulse/
 │       ├── Views/                  # Island & Settings windows
 │       └── Assets/                 # App icons and graphics
 ├── tests/
-│   └── Pulse.Tests/                # xUnit Automated Tests (396 tests)
+│   └── Pulse.Tests/                # xUnit Automated Tests (423 tests)
 ├── docs/
 │   └── images/                     # Live WinUI 3 application screenshots
 ├── Pulse.sln                       # Visual Studio / .NET Solution

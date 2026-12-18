@@ -29,6 +29,8 @@ public sealed partial class IslandWindow
         if (!_glassEnabled)
         {
             _frostRefreshTimer?.Stop();
+            _frostRefreshPending = false;
+            _frostRetryCount = 0;
             _frostGeneration++;
             _hasFrostBitmap = false;
             if (FrostLayer is not null)
@@ -148,13 +150,13 @@ public sealed partial class IslandWindow
         var hasBitmap = _glassEnabled && _hasFrostBitmap && FrostLayer.Fill is Microsoft.UI.Xaml.Media.ImageBrush;
         if (FrostTintLayer is not null)
         {
-            FrostTintLayer.Fill = DesktopFrostService.CreateBrush(palette.FrostTintRgb);
+            FrostTintLayer.Fill = DesktopFrostService.SetSolidColorBrush(FrostTintLayer.Fill, palette.FrostTintRgb);
             FrostTintLayer.Opacity = hasBitmap ? palette.FrostTintOpacity : 0.0;
         }
 
         if (DetachedFrostTintLayer is not null)
         {
-            DetachedFrostTintLayer.Fill = DesktopFrostService.CreateBrush(palette.FrostTintRgb);
+            DetachedFrostTintLayer.Fill = DesktopFrostService.SetSolidColorBrush(DetachedFrostTintLayer.Fill, palette.FrostTintRgb);
             DetachedFrostTintLayer.Opacity = hasBitmap ? palette.FrostTintOpacity : 0.0;
         }
 
@@ -441,8 +443,16 @@ public sealed partial class IslandWindow
     /// <summary>Samples the desktop area under the island, blurs + tints it into the frost brush.</summary>
     private async Task RefreshFrostAsync(bool force = false)
     {
-        if (_windowClosed || !_glassEnabled || _isIslandHidden || _frostBusy || FrostLayer is null)
+        if (_windowClosed || !_glassEnabled || _isIslandHidden || FrostLayer is null)
         {
+            return;
+        }
+
+        if (_frostBusy)
+        {
+            // Coalesce overlapping capture requests (e.g. startup settle + monitor switch)
+            // instead of silently dropping the newer request.
+            _frostRefreshPending = true;
             return;
         }
 
@@ -452,8 +462,10 @@ public sealed partial class IslandWindow
         }
 
         _frostBusy = true;
+        _frostRefreshPending = false;
         var generation = ++_frostGeneration;
         var windowWasTemporarilyHidden = false;
+        var captureSucceeded = false;
         try
         {
             GetClientRect(_hwnd, out var crc);
@@ -543,6 +555,8 @@ public sealed partial class IslandWindow
                 UpdateDetachedFrostTransform(_currentTrailingX);
             }
             _hasFrostBitmap = true;
+            _frostRetryCount = 0;
+            captureSucceeded = true;
             ApplyTheme(_viewModel.Theme);
         }
         catch (Exception ex)
@@ -565,6 +579,21 @@ public sealed partial class IslandWindow
             }
 
             _frostBusy = false;
+
+            if (!_windowClosed && _glassEnabled && !_isIslandHidden)
+            {
+                if (_frostRefreshPending)
+                {
+                    _frostRefreshPending = false;
+                    ScheduleFrostRefresh(delayMs: 80);
+                }
+                else if (!captureSucceeded && _frostRetryCount < 3)
+                {
+                    var retryDelayMs = 600 * (1 << _frostRetryCount);
+                    _frostRetryCount++;
+                    ScheduleFrostRefresh(delayMs: retryDelayMs);
+                }
+            }
         }
     }
 
@@ -626,8 +655,8 @@ public sealed partial class IslandWindow
         var isDynamicMusic = _viewModel.DynamicColorTint && _viewModel.HasTrack;
         var surfaceBg = isDynamicMusic ? palette.FallbackBackgroundArgb : palette.SurfaceBackgroundArgb;
 
-        PillBackdrop.Background = DesktopFrostService.CreateBrush(surfaceBg);
-        PillBackdrop.BorderBrush = DesktopFrostService.CreateBrush(0x00000000u);
+        PillBackdrop.Background = DesktopFrostService.SetSolidColorBrush(PillBackdrop.Background, surfaceBg);
+        PillBackdrop.BorderBrush = DesktopFrostService.SetSolidColorBrush(PillBackdrop.BorderBrush, 0x00000000u);
         PillBackdrop.BorderThickness = new Thickness(0);
 
         UpdateArtworkAmbientGlow(palette);
@@ -642,12 +671,12 @@ public sealed partial class IslandWindow
 
         if (HiddenAnchorPill is not null)
         {
-            HiddenAnchorPill.Background = DesktopFrostService.CreateBrush(palette.HiddenAnchorArgb);
+            HiddenAnchorPill.Background = DesktopFrostService.SetSolidColorBrush(HiddenAnchorPill.Background, palette.HiddenAnchorArgb);
         }
 
         if (DetachedPill is not null)
         {
-            DetachedPill.Background = DesktopFrostService.CreateBrush(surfaceBg);
+            DetachedPill.Background = DesktopFrostService.SetSolidColorBrush(DetachedPill.Background, surfaceBg);
             DetachedPill.BorderBrush = DesktopFrostService.CreateVerticalGradientBrush(palette.BorderRimTopArgb, palette.BorderRimBottomArgb);
             DetachedPill.BorderThickness = new Thickness(1);
             if (DetachedFrostSheenTopStop is not null)
@@ -656,17 +685,17 @@ public sealed partial class IslandWindow
             }
         }
 
-        WaveBar1.Background = DesktopFrostService.CreateBrush(palette.AccentArgb);
-        WaveBar2.Background = DesktopFrostService.CreateBrush(palette.AccentArgb);
-        WaveBar3.Background = DesktopFrostService.CreateBrush(palette.AccentArgb);
+        WaveBar1.Background = DesktopFrostService.SetSolidColorBrush(WaveBar1.Background, palette.AccentArgb);
+        WaveBar2.Background = DesktopFrostService.SetSolidColorBrush(WaveBar2.Background, palette.AccentArgb);
+        WaveBar3.Background = DesktopFrostService.SetSolidColorBrush(WaveBar3.Background, palette.AccentArgb);
         if (ExpandedSeekBar is not null)
         {
-            ExpandedSeekBar.AccentBrush = DesktopFrostService.CreateBrush(palette.AccentArgb);
-            ExpandedSeekBar.TrackBackgroundBrush = DesktopFrostService.CreateBrush(palette.IsLightTheme ? 0x29000000u : 0x2DFFFFFFu);
-            ExpandedSeekBar.ThumbBrush = DesktopFrostService.CreateBrush(palette.IsLightTheme ? 0xFF141518u : 0xFFFFFFFFu);
-            ExpandedSeekBar.TooltipBackgroundBrush = DesktopFrostService.CreateBrush(palette.IsLightTheme ? 0xF2FFFFFFu : 0xE618181Au);
-            ExpandedSeekBar.TooltipBorderBrush = DesktopFrostService.CreateBrush(palette.IsLightTheme ? 0x24000000u : 0x33FFFFFFu);
-            ExpandedSeekBar.TooltipForegroundBrush = DesktopFrostService.CreateBrush(palette.IsLightTheme ? 0xFF141518u : 0xFFFFFFFFu);
+            ExpandedSeekBar.AccentBrush = DesktopFrostService.SetSolidColorBrush(ExpandedSeekBar.AccentBrush, palette.AccentArgb);
+            ExpandedSeekBar.TrackBackgroundBrush = DesktopFrostService.SetSolidColorBrush(ExpandedSeekBar.TrackBackgroundBrush, palette.IsLightTheme ? 0x29000000u : 0x2DFFFFFFu);
+            ExpandedSeekBar.ThumbBrush = DesktopFrostService.SetSolidColorBrush(ExpandedSeekBar.ThumbBrush, palette.IsLightTheme ? 0xFF141518u : 0xFFFFFFFFu);
+            ExpandedSeekBar.TooltipBackgroundBrush = DesktopFrostService.SetSolidColorBrush(ExpandedSeekBar.TooltipBackgroundBrush, palette.IsLightTheme ? 0xF2FFFFFFu : 0xE618181Au);
+            ExpandedSeekBar.TooltipBorderBrush = DesktopFrostService.SetSolidColorBrush(ExpandedSeekBar.TooltipBorderBrush, palette.IsLightTheme ? 0x24000000u : 0x33FFFFFFu);
+            ExpandedSeekBar.TooltipForegroundBrush = DesktopFrostService.SetSolidColorBrush(ExpandedSeekBar.TooltipForegroundBrush, palette.IsLightTheme ? 0xFF141518u : 0xFFFFFFFFu);
         }
 
         if (_isDotAnimating)

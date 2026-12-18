@@ -27,6 +27,13 @@ public static class LiquidGlassEngine
     public const uint DefaultAccentArgb = 0xFF007AFFu;
     public const double MinTextContrastRatio = 4.5;
 
+    public const double CardTintOpacity = 0.85;
+    public const double CardTintOpacityDark = 0.62;
+    public const double SurfaceBlurRadius = 10.25;
+    public const double CardCornerRadius = 28.0;
+    public const double SettingsCornerRadius = 14.0;
+    public const double SurfaceBorderWidth = 0.3;
+
     public static bool ResolveIsLightTheme(string? theme, bool systemIsLightTheme)
     {
         if (string.Equals(theme, "Light", StringComparison.OrdinalIgnoreCase))
