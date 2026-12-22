@@ -4,120 +4,159 @@
 
 **Dil:** [English](README.md) | Türkçe
 
-**Windows 11 için Akıcı, Apple iOS Dynamic Island & Medya Kontrol Merkezi**
+**Windows 11 için modern ve akıcı Dynamic Island**
 
-[![NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
-[![WinUI 3](https://img.shields.io/badge/WinUI-3.0-0078D4?style=for-the-badge&logo=windows11)](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/)
-[![Windows App SDK](https://img.shields.io/badge/WindowsAppSDK-2.5.1-0078D4?style=for-the-badge)](https://github.com/microsoft/windowsappsdk)
-[![Tests](https://img.shields.io/badge/Tests-439%20Passing-30D158?style=for-the-badge)](tests/Pulse.Tests)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
-
-*Pulse, Windows 11'e GPU hızlandırmalı Liquid Glass Dynamic Island deneyimi getirir — yerel sistem medya kontrolü, senkronize şarkı sözleri, albüm kapağına duyarlı buzlu cam efekti, otomatik Rahatsız Etmeyin destekli monokrom Pomodoro odak sayacı, tek tık Global Mikrofon Susturma sunan Sistem & Denetim paneli, NotchDrop tarzı pencereler arası Dosya Rafı (otomatik ekran görüntüsü yakalama, sabitleme, Hızlı Not, Quick Look ve çevrimdışı Windows OCR), isteğe bağlı **Git & GitHub Çalışma Alanı**, canlı sistem bildirimleri ve saat/tarih/hava durumu gösteren akıllı boşta şeridini tek bir yerel uygulamada birleştirir.*
-
----
+Medya kontrolleri, senkronize şarkı sözleri, Pomodoro odak sayacı, dosya rafı ve sistem kontrolleri tek bir yerel masaüstü aracında.
 
 <p>
-  <img src="docs/images/island-expanded-media.jpg" width="520" alt="Pulse genişletilmiş medya kontrol paneli: Spotify oynatma, albüm kapağı, sarma çubuğu ve senkron şarkı sözleri" />
+  <a href="https://github.com/sandrotonal/pulse/releases/latest"><strong>⬇ Windows için İndir</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#canli-onizleme">Önizleme</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/sandrotonal/pulse/issues/new">Hata bildir</a>
 </p>
-<p><em><strong>Genişletilmiş Medya Paneli:</strong> Albüm kapağına uyarlanan cam tonlaması, etkileşimli sürükle-bırak sarma çubuğu, <code>lrclib</code> üzerinden canlı senkronize şarkı sözleri, ±15 sn atlama/oynatma kontrolleri ve ses çıkış aygıtı değiştirici.</em></p>
+
+<sub>Windows 10/11 &nbsp;·&nbsp; x64 &nbsp;·&nbsp; Taşınabilir (kurulum gerektirmez) &nbsp;·&nbsp; Canlı EN / TR &nbsp;·&nbsp; 439 Test &nbsp;·&nbsp; MIT</sub>
 
 <br />
 
-<p>
-  <img src="docs/images/island-idle.jpg" width="480" alt="Pulse boşta görünüm şeridi: canlı saat, tarih ve Liquid Glass efektli İstanbul hava durumu" />
+<p id="canli-onizleme">
+  <img src="docs/images/pulse-demo.gif" width="760" alt="Pulse Dynamic Island demo: boşta şerit, Split Island, Medya, Sistem ve Denetim, Dosya Rafı ve Git & GitHub paneli" />
 </p>
-<p><em><strong>Akıllı Boşta Şerit &amp; Liquid Glass:</strong> Medya çalınmadığında masaüstü arka planına uyarlanan buzlu cam kapsül içinde canlı saat, tarih ve Open-Meteo yerel hava durumu.</em></p>
 
-<br />
-
-<p>
-  <img src="docs/images/island-split.jpg" width="480" alt="Pulse çift kapsül (Split Island): kompakt medya kapsülü ve aktif Dosya Rafı rozeti" />
-</p>
-<p><em><strong>Çift Kapsül (Split Island):</strong> Kompakt medya kapsülü ve ayrık Dosya Rafı / Odak Sayacı kapsülü yan yana, GPU kırpmalı akıcı köşelerle çalışır.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-expanded-system.jpg" width="480" alt="Pulse Sistem ve Denetim paneli: WASAPI ses kaydırıcısı, şarj göstergesi ve ses çıkış seçici" />
-</p>
-<p><em><strong>Sistem &amp; Denetim Paneli:</strong> Monokrom WASAPI ses düzeyi kaydırıcısı, tek tık Global Mikrofon Susturma, anlamsal pil/şarj göstergesi, aktif ses çıkış aygıtı seçici (<code>Kulaklık / Hoparlör</code>) ve canlı kulaklık durumu.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-expanded-shelf.jpg" width="480" alt="Pulse Dosya Rafı (Drop Shelf) paneli: sabitlenen öğeler, hepsini sürükle ve ZIP paketleme" />
-</p>
-<p><em><strong>Dosya Rafı (Drop Shelf):</strong> Dosyaları, ekran görüntülerini veya metin parçalarını doğrudan adaya sürükleyip bırakın — ya da <code>Win+Shift+S</code> ekran görüntüleri otomatik rafa düşsün. Sabitleme, Hızlı Not, Quick Look önizleme, çevrimdışı Windows OCR, <code>Hepsini Sürükle</code> ve tek tık ZIP paketleme içerir.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-expanded-dev.jpg" width="480" alt="Pulse Git ve GitHub Geliştirici Çalışma Alanı paneli: aktif branch, commit SHA, CI durumu ve Pull Request listesi" />
-</p>
-<p><em><strong>Geliştirici Çalışma Alanı (Git &amp; GitHub):</strong> İsteğe bağlı 5. panelde canlı branch ve değişiklik sayısı, tek tıkla kopyalanan Commit SHA, GitHub Actions CI durumu, güvenli <code>Fetch</code> / <code>Pull (ff-only)</code>, doğrudan <code>+ PR Aç</code> ve 2 adımlı <code>Merge → Onayla?</code> koruması.</em></p>
-
----
+[![Son Sürüm](https://img.shields.io/github/v/release/sandrotonal/pulse?style=flat-square&color=30D158&label=Sürüm)](https://github.com/sandrotonal/pulse/releases/latest)
+[![İndirmeler](https://img.shields.io/github/downloads/sandrotonal/pulse/total?style=flat-square&color=0078D4)](https://github.com/sandrotonal/pulse/releases)
+[![NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![WinUI 3](https://img.shields.io/badge/WinUI-3.0-0078D4?style=flat-square&logo=windows11)](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/)
+[![Testler](https://img.shields.io/badge/Tests-439%20Passing-30D158?style=flat-square)](tests/Pulse.Tests)
+[![Lisans](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
 </div>
 
-## Temel Özellikler
+---
 
-- **Sıfır Reflow GPU Composition Motoru**: `Microsoft.UI.Composition` sönümlü yay fiziği ile pürüzsüz durum geçişleri (Boşta, Kompakt, Hover, Genişlemiş, Split) ve farklı DPI ölçeklerinde keskin kenarlı `SetWindowRgn` yüzey kırpması.
-- **Liquid Glass Buzlu Cam Motoru**: Adanın arkasındaki masaüstünü örnekleyip bulanıklaştıran (`LiquidGlassEngine` + `DesktopFrostService`), %0–100 saydamlık ve albüm kapağı tonlaması sunan cam yüzeyi.
-- **Anında Çoklu Dil Desteği (Türkçe & İngilizce)**: Windows diline göre otomatik seçim (`Otomatik`: Türkçe Windows'ta Türkçe, diğer sistemlerde İngilizce) ve Ayarlar üzerinden yeniden başlatma olmadan Ada, Ayarlar, Tepsi menüsü, bildirimler ve tarih/hava biçiminde canlı dil değişimi.
-- **Canlı Tema Geçişi (Koyu / Açık / Sistem)**: Uygulamayı kapatmadan Ada ve Ayarlar penceresinde anında tema değişimi.
-- **Akıllı Boşta Şerit**: Medya çalmazken saat, tarih ve Open-Meteo yerel hava durumu (otomatik `ipwho.is` veya elle seçilen şehir).
-- **Yerel Medya Oturumu Kontrolü (GSMTC)**: Spotify, Apple Music, YouTube, tarayıcılar ve VLC için dinamik kapak önbelleği, sürüklenebilir sarma çubuğu, ±15 sn atlama, `lrclib` senkronize şarkı sözleri ve ses çıkışı değiştirme.
-- **Odak Sayacı (Pomodoro)**: 25/50 dk çalışma, 5/15 dk mola ve 1–180 dk özel süre seçenekleri, odak sırasında otomatik Rahatsız Etmeyin ve bitiş sesi.
-- **Sistem & Denetim + Drop Shelf**: WASAPI ses/mikrofon kontrolü, pil/şarj takibi, pencereler arası sürükle-bırak dosya rafı, Quick Look, çevrimdışı `Windows.Media.Ocr` ve tek tık ZIP arşivleme.
-- **Gerçek Sistem Bildirimleri & Tam Ekran Uyumu**: WhatsApp/Discord/Windows toast bildirimleri, Bluetooth cihaz uyarıları, indirme ve ekran görüntüsü kapsülleri; tam ekran oyunlarda otomatik gizlenme ve arka plan yoklamalarının duraklatılması.
-- **Geliştirici Çalışma Alanı (Git & GitHub)**: Sıfır CPU yüküyle `.git` izleme, ETag önbellekli GitHub Actions CI & Pull Request takibi, Windows Credential Manager ile şifreli PAT saklama.
-- **Birim Testli Mimari**: Platformdan ayrıştırılmış `Pulse.Core` mantığı, dil anahtarı eşitliği testleri ve **439 otomatik xUnit testi**.
+## Neden Pulse?
+
+- **Gerçekten Yerel & Akıcı** — Electron veya WebView olmadan C# / .NET 9, WinUI 3 ve `Microsoft.UI.Composition` yay fiziğiyle çalışır.
+- **Taşınabilir & Gizli** — Ekstra kurulum gerektirmeyen tek `Pulse.exe`; hesap yok, medya ve OCR işlemleri tamamen cihazında.
+- **Testli & İki Dilli** — 439 otomatik xUnit testi, yeniden başlatmadan **Türkçe & İngilizce** geçişi ve tam ekran oyun uyumu.
 
 ---
 
-## Kurulum (Son Kullanıcı)
+## Özellikler
 
-.NET 9 SDK, Visual Studio veya ayrı bir Windows App SDK kurulumu gerekmez. Pulse, **%100 bağımsız (self-contained) tek dosya** olarak dağıtılır.
+### Medya
+- Yerel Windows GSMTC ile Spotify, Apple Music, YouTube, tarayıcılar ve VLC kontrolü.
+- `lrclib` canlı senkronize şarkı sözleri, etkileşimli sarma çubuğu, ±15 sn atlama, albüm kapağı cam tonlaması ve ses çıkışı seçici.
 
-1. [GitHub Releases](https://github.com/sandrotonal/pulse/releases) sayfasına gidin.
-2. En son sürümdeki **`Pulse.exe`** dosyasını indirin.
-3. Kalıcı bir klasöre taşıyın (ör. `%LOCALAPPDATA%\Programs\Pulse\`) ve çalıştırın.
-4. İlk açılışta Windows SmartScreen uyarısı çıkarsa **Daha fazla bilgi → Yine de çalıştır** seçeneğini kullanın.
+### Odak
+- `25/50 dk` çalışma, `5/15 dk` mola ve `1–180 dk` özel süre seçenekli monokrom Pomodoro sayacı.
+- İsteğe bağlı **Odakta Otomatik Rahatsız Etmeyin** ve bitiş uyarı sesi.
+
+### Masaüstü Araçları
+- WASAPI ses kaydırıcısı, tek tık **Global Mikrofon Susturma**, canlı pil/şarj göstergesi, kulaklık durumu ve boşta şerit (saat, tarih, Open-Meteo hava durumu).
+- Windows toast bildirimleri (WhatsApp, Discord, tarayıcılar), Bluetooth, indirme ve ekran görüntüsü kapsülleri.
+
+### Dosya Rafı (Drop Shelf)
+- Dosya, görsel veya metinleri adaya sürükleyip bırakın — ya da `Win+Shift+S` ekran görüntüleri otomatik rafa düşsün.
+- Sabitleme, Hızlı Not, Quick Look önizleme, çevrimdışı `Windows.Media.Ocr` metin kopyalama, `Hepsini Sürükle` ve tek tık ZIP paketleme.
+
+### Geliştirici Araçları *(İsteğe bağlı)*
+- Sıfır CPU `.git` izleme + ETag önbellekli GitHub REST API paneli (5. sayfa).
+- Branch/değişiklik sayısı, tek tık Commit SHA kopyalama, Actions CI durumu, güvenli `Fetch` / `Pull (ff-only)`, `+ PR Aç` ve Windows Credential Manager PAT ile 2 adımlı `Merge → Onayla?`.
 
 ---
 
-## Kaynaktan Derleme (Geliştiriciler)
+## Ekran Görüntüleri
 
-**Gereksinimler:** Windows 10/11 (Build 19041+, önerilen Windows 11 26100+) ve [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/island-expanded-media.jpg" alt="Genişletilmiş Medya Paneli" /><br />
+      <sub><strong>Medya Paneli</strong> — kapak tonlaması, sarma çubuğu &amp; sözler</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/island-idle.jpg" alt="Akıllı Boşta Şerit" /><br />
+      <sub><strong>Akıllı Boşta Şerit</strong> — saat, tarih &amp; hava durumu</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/images/island-split.jpg" alt="Split Island" /><br />
+      <sub><strong>Split Island</strong> — medya + Dosya Rafı / Odak yan yana</sub>
+    </td>
+    <td align="center">
+      <img src="docs/images/island-expanded-system.jpg" alt="Sistem ve Denetim" /><br />
+      <sub><strong>Sistem &amp; Denetim</strong> — ses, mikrofon, pil &amp; çıkış</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/images/island-expanded-shelf.jpg" alt="Dosya Rafı" /><br />
+      <sub><strong>Dosya Rafı</strong> — sabitleme, Quick Look, OCR &amp; ZIP</sub>
+    </td>
+    <td align="center">
+      <img src="docs/images/island-expanded-dev.jpg" alt="Git ve GitHub Çalışma Alanı" /><br />
+      <sub><strong>Geliştirici Paneli</strong> — branch, SHA, Actions CI &amp; PR</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Hızlı Kurulum
+
+### Seçenek 1: Taşınabilir `.exe` (Önerilen)
+1. [GitHub Releases (Son Sürüm)](https://github.com/sandrotonal/pulse/releases/latest) sayfasından **`Pulse.exe`** dosyasını indirin.
+2. Kalıcı bir klasöre (ör. `%LOCALAPPDATA%\Programs\Pulse\`) taşıyıp çalıştırın.
+3. Dil değiştirmek için Ayarlar sağ üstündeki **`TR | EN`** küre düğmesini veya **Sistem → Dil / Language** ayarını kullanın.
+
+### Seçenek 2: Scoop Manifest
+```powershell
+scoop install https://raw.githubusercontent.com/sandrotonal/pulse/main/packaging/scoop/pulse.json
+```
+
+### Kontroller & Kısayollar
+| Eylem | Sonuç |
+| :--- | :--- |
+| **Kapsüle Tıkla** | Paneli aç / kapat |
+| **Fare Tekerleği** | Sayfalar arası geçiş (Medya, Odak, Sistem, Raf, Geliştirici) |
+| **`Win + Alt + I`** | Adayı gizle / göster |
+| **`Win + Shift + F`** | Odak sayacını başlat / duraklat |
+| **Albüm Kapağına Tıkla** | Çalan medya uygulamasını öne getir |
+| **Tepsi / Sağ Tık** | Ayarlar, DND, Başlangıç, Gizle / Çıkış |
+
+---
+
+## Bilinen Kısıtlar
+
+- **Windows SmartScreen Uyarısı:** Pulse imzasız açık kaynak bir topluluk derlemesidir. İlk çalıştırmada **Daha fazla bilgi → Yine de çalıştır** seçin. Her sürüm sayfasında SHA-256 doğrulama özetleri paylaşılır.
+- **Özel (Exclusive) Tam Ekran Oyunlar:** Kenarlıksız tam ekranda ve çoğu oyunda otomatik gizleme sorunsuz çalışır; bazı özel D3D overlay modları Windows DWM sınırlarına tabidir.
+- **Eski Windows 10 Sürümleri:** `10.0.17763.0+` hedeflenir; en iyi Liquid Glass ve başlık çubuğu görünümü **Windows 11** üzerindedir.
+- **Tek Dosya Boyutu:** Self-contained paket .NET 9 ve Windows App SDK çalışma zamanlarını içerdiği için `~239 MB` `.exe` (`~93 MB` `.zip`).
+
+---
+
+## Kaynaktan Derleme
+
+Gereksinimler: **Windows 10/11 (x64)** ve **[.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)**.
 
 ```powershell
 git clone https://github.com/sandrotonal/pulse.git
 cd pulse
 
-# Release derleme
 dotnet build Pulse.sln -c Release
-
-# Otomatik birim testleri (439 test)
 dotnet test tests\Pulse.Tests\Pulse.Tests.csproj -c Release --no-build
-
-# Geliştirme modunda çalıştır
 dotnet run --project src/Pulse/Pulse.csproj
 
-# Tek dosya self-contained yayın
 dotnet publish src/Pulse/Pulse.csproj -c Release -r win-x64 -o ./publish
 ```
 
 ---
 
-## Kontroller & Kısayollar
+## Geliştirici
 
-- **Fare Tekerleği**: Genişlemiş kart sayfaları arasında geçiş (Medya, Odak, Sistem & Denetim, Raf, Git & GitHub).
-- **Kısayollar**: `Win+Alt+I` adayı gizler/gösterir; `Win+Shift+F` odak sayacını başlatır/duraklatır.
-- **Albüm Kapağına Tıklama**: Çalan medya uygulamasını öne getirir.
-- **Sağ Tık / Sistem Tepsisi**: Genişlet/Daralt, Ayarlar, Odak kısayolları, Rahatsız Etmeyin, Gizle/Çıkış.
-
----
+[Ömer Özbay](https://gucluyumhe.dev) ([@sandrotonal](https://github.com/sandrotonal)) tarafından geliştirilmiştir.
 
 ## Lisans
 

@@ -4,231 +4,166 @@
 
 **Language:** English | [Türkçe](README.tr.md)
 
-**A Fluid, Apple iOS Dynamic Island & Media Dashboard for Windows 11**
+**A polished Dynamic Island for Windows 11**
 
-[![NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
-[![WinUI 3](https://img.shields.io/badge/WinUI-3.0-0078D4?style=for-the-badge&logo=windows11)](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/)
-[![Windows App SDK](https://img.shields.io/badge/WindowsAppSDK-2.5.1-0078D4?style=for-the-badge)](https://github.com/microsoft/windowsappsdk)
-[![Tests](https://img.shields.io/badge/Tests-439%20Passing-30D158?style=for-the-badge)](tests/Pulse.Tests)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
-
-*Pulse brings a sleek, GPU-animated Liquid Glass Dynamic Island experience to Windows 11 — combining native system media control, synced lyrics, adaptive album-art frost, a monochrome Pomodoro focus timer with Focus Auto-DND, a matching system control panel with one-tap Global Mic Mute, a NotchDrop-style cross-app Drop Shelf (with Screenshot-to-Shelf, Pinning, Quick Note, Quick Look, and offline Windows OCR), an opt-in **Git & GitHub Control Deck** (live branch/commit telemetry, Actions CI, Fetch/Pull, `+ PR Aç`, and 2-step PR Merge), real-time OS notifications, and a smart idle strip for time, date and weather.*
-
----
-
+Media controls, synced lyrics, Pomodoro focus timer, file drop shelf, and system controls in one fluid native desktop widget.
 
 <p>
-  <img src="docs/images/island-expanded-media.jpg" width="520" alt="Pulse expanded media dashboard showing Spotify playback, album artwork glow, seek bar, synced lyrics, and transport controls" />
+  <a href="https://github.com/sandrotonal/pulse/releases/latest"><strong>⬇ Download for Windows</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#see-it-in-action">See it in action</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/sandrotonal/pulse/issues/new">Report a bug</a>
 </p>
-<p><em><strong>Expanded Media Dashboard:</strong> Adaptive artwork frost tinting, interactive drag-to-seek timeline, live synced <code>lrclib</code> lyrics (current + upcoming line), ±15s skip &amp; transport controls, and an audio route switcher button.</em></p>
+
+<sub>Windows 10/11 &nbsp;·&nbsp; x64 &nbsp;·&nbsp; Portable (no installer required) &nbsp;·&nbsp; Live EN / TR &nbsp;·&nbsp; 439 Tests &nbsp;·&nbsp; MIT</sub>
 
 <br />
 
-<p>
-  <img src="docs/images/island-idle.jpg" width="480" alt="Pulse smart idle strip showing live clock, Turkish date, and Istanbul weather with Liquid Glass glow" />
+<p id="see-it-in-action">
+  <img src="docs/images/pulse-demo.gif" width="760" alt="Pulse Dynamic Island for Windows demo cycling through Idle strip, Split Island, Media Dashboard, System Controls, Drop Shelf, and Git & GitHub panel" />
 </p>
-<p><em><strong>Smart Idle Strip &amp; Liquid Glass:</strong> Live clock, Turkish date, and local Open-Meteo weather inside a frosted, specular-rimmed capsule that adapts to your desktop background.</em></p>
 
-<br />
-
-<p>
-  <img src="docs/images/island-split.jpg" width="480" alt="Pulse split island pairing compact media capsule with active Drop Shelf badge" />
-</p>
-<p><em><strong>Split Island (Media + Drop Shelf):</strong> Live track artwork, artist/title metadata, play/pause toggle, and a detached Drop Shelf capsule showing staged item count—rendered seamlessly with GPU-clipped rounded geometry.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-expanded-system.jpg" width="480" alt="Pulse system controls panel with WASAPI volume slider, semantic charging battery indicator, and audio route switcher" />
-</p>
-<p><em><strong>System &amp; Control Panel:</strong> Monochrome WASAPI master volume slider with mute toggle, one-tap Global Microphone Mute, semantic battery telemetry (green charging pulse, red low-battery warning), active Audio Output Endpoint switcher capsule (<code>Kulaklık / Hoparlör</code>), and live headphone status indicator.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-expanded-shelf.jpg" width="480" alt="Pulse Drop Shelf panel staging dragged files and screenshots with pinning, drag-all, and ZIP packaging" />
-</p>
-<p><em><strong>Drop Shelf (Apple NotchDrop Experience):</strong> Drag and drop files, screenshots, or text snippets straight to the island—or let OS screenshots land there automatically. Includes item Pinning (protected from Clear), inline Quick Note staging, in-island Quick Look preview, offline Windows OCR text extraction, full OLE drag-out (<code>Hepsini Sürükle</code>), and one-tap ZIP archive creation.</em></p>
-
-<br />
-
-<p>
-  <img src="docs/images/island-expanded-dev.jpg" width="480" alt="Pulse Git and GitHub developer workspace panel showing active branch, commit SHA chip, CI workflow status, Fetch sync, and Pull Requests" />
-</p>
-<p><em><strong>Developer Workspace (Git &amp; GitHub Control Deck):</strong> Opt-in 5th panel featuring authentic Git/GitHub vector iconography, live branch &amp; dirty-file counts, click-to-copy Commit SHA, GitHub Actions CI run status, safe one-click <code>Fetch</code> / <code>Pull (ff-only)</code>, direct <code>+ PR Aç</code> compare launch, open PR list with 2-step inline <code>Merge → Onayla?</code>, and Terminal / VS Code / GitHub quick launchers.</em></p>
-
----
+[![Latest Release](https://img.shields.io/github/v/release/sandrotonal/pulse?style=flat-square&color=30D158&label=Release)](https://github.com/sandrotonal/pulse/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/sandrotonal/pulse/total?style=flat-square&color=0078D4)](https://github.com/sandrotonal/pulse/releases)
+[![NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![WinUI 3](https://img.shields.io/badge/WinUI-3.0-0078D4?style=flat-square&logo=windows11)](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/)
+[![Tests](https://img.shields.io/badge/Tests-439%20Passing-30D158?style=flat-square)](tests/Pulse.Tests)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
 </div>
 
-## Key Features
+---
 
-- **Zero-Reflow GPU Composition Pipeline**: Smooth multi-state morphing (Idle, Compact, Hover, Expanded, Split, Track Change pulse) driven by `Microsoft.UI.Composition` damped harmonic springs without layout thrashing, framed inside a 3 DIP antialiased `SetWindowRgn` surface and precision rounded clip so pill corners remain sharp across DPI scales.
-- **Liquid-Glass Frost Engine**: Toggleable frosted glassmorphism (`LiquidGlassEngine` + `DesktopFrostService`) with a 0–100% transparency slider that samples and blurs the live desktop behind the island, adds an optical Fresnel highlight rim, and blends album-art accent tinting cleanly across Dark, Light, and System themes.
-- **Live Theme Switching (Dark / Light / System)**: Instant runtime `RequestedTheme` updates across the Island and Settings window without restarting the app.
-- **Smart Idle Strip**: When no media is playing, the compact pill displays a live clock, Turkish date, and Open-Meteo local weather (15-minute refresh, automatic `ipwho.is` IP lookup or manually verified city). Clock, date, and weather can each be toggled independently.
-- **Live Media Session Control**: Automatic integration with Windows System Media Transport Controls (GSMTC) for Spotify, Apple Music, YouTube, browsers, VLC, and more — featuring dynamic artwork caching, seekable progress bar with floating timestamp tooltip preview, ±15s skip controls, synced lyrics powered by `lrclib`, and active audio route switching.
-- **Split Island**: Concurrent media playback and an active focus countdown automatically split into paired left/right capsules and merge seamlessly when either finishes.
-- **Focus Timer (Pomodoro & Focus Ritual)**: Monochrome preset chips (`25/50` work, `5/15` break), custom duration picker (`1–180` min), tabular countdown digits, session auto-switching, optional **Focus Auto-DND** (automatically silences routine alerts during focus and restores DND afterward), and optional completion chime.
-- **System & Control Panel**: Stepwise WASAPI master volume slider with neutral mute state, one-tap **Global Microphone Mute** (`eCapture`), live audio output endpoint detection & quick switcher flyout, live battery & AC charging detection (green while charging with subtle pulse, red when low), and instant screenshot capture saved locally and copied to the clipboard.
-- **Drop Shelf (Apple NotchDrop Experience)**: Drag and drop files, screenshots, or text snippets directly to the top island, or enable **Screenshot-to-Shelf** so `Win+Shift+S` captures land automatically. Supports **Item Pinning** (survives Clear & capacity eviction), inline **Quick Note** input, in-island **Quick Look** preview (images & code/text), offline **`Windows.Media.Ocr`** text copy from images, OLE drag-and-drop into any app, and one-tap ZIP archive packaging.
-- **Real OS Event Awareness**:
-  - **Windows Toast Listener**: Surfaces WhatsApp, Discord, browser, and system toast notifications directly inside the island.
-  - **Bluetooth Device Alerts**: Announces headset and peripheral connections/battery level via Bluetooth radio monitoring.
-  - **Audio, Power, Downloads & Screenshots**: Live hardware volume HUD, AC/charging transitions, completed file detection in Downloads, and instant screenshot alert capsules.
-- **Apple-Style Alert Takeover & Deep Links**: Transient alerts briefly take over the pill and hand back to ongoing playback/focus cleanly; tapping artwork opens the source media app, and tapping alert capsules opens their file or folder.
-- **Fullscreen & Game Mode Recovery**: Automatically hides for exclusive and borderless fullscreen games (excluding normal maximized windows) and cleanly recovers island/playback state when exiting fullscreen.
-- **Single-Instance Guard & Tray Integration**: Re-launching Pulse brings up the existing instance, `--settings` routes directly to a single Settings window, global hotkeys (`Win+Alt+I`, `Win+Shift+F`), unstealable topmost `WM_WINDOWPOSCHANGING` handling, Windows Startup registry management, and full Reduced Motion compliance.
-- **Developer Workspace (Git & GitHub Control Deck)**: Opt-in 5th island panel with zero-CPU `.git` metadata monitoring (`FileSystemWatcher` + bounded `git --no-optional-locks` queries) and ETag-cached GitHub REST API integration (`GitHubWorkspaceService`). Displays live branch, working-tree delta & `↑/↓` divergence, click-to-copy commit SHA, GitHub Actions CI status, safe `Fetch` / `Pull (ff-only)` sync, `+ PR Aç` compare launcher, open Pull Requests with 2-step `Merge → Onayla?` confirmation, Windows Credential Manager encrypted PAT storage, and Terminal / VS Code / Explorer quick actions.
-- **Coordinated Z-Order & Zero-Jitter Settings Sync**: Diff-based settings propagation eliminates unnecessary frost re-captures and layout resets when editing settings; Settings window remains reliably above the island (`SetCompanionAboveWindow`), with occlusion-aware pointer checks (`WindowFromPoint` + `GetAncestor`) preventing unintended hover/collapse loops.
-- **Live Multi-Language Support (English & Turkish)**: Automatic OS language detection (`Auto` uses Turkish on `tr-*` Windows and English everywhere else) plus instant runtime switching across the Island, Settings window, Tray menu, notifications, and date/weather formatting without restarting.
-- **Unit Tested Architecture**: Clean MVVM separation with platform-decoupled core state, animation layout, Liquid Glass math, localization key-parity checks, developer Git/GitHub parsers, and weather services (**439 automated xUnit tests**).
+## Why Pulse?
+
+- **Truly Native & Fluid** — Built with C# / .NET 9, WinUI 3, and `Microsoft.UI.Composition` damped-spring physics (no Electron or WebView bloat).
+- **Portable & Private** — Single self-contained `Pulse.exe` with no runtime install, no account, and local media/OCR processing.
+- **Tested & Bilingual** — 439 automated xUnit tests, zero-restart **English & Turkish** switching, and fullscreen game-mode auto-hide.
 
 ---
 
-## Architecture & Technology Stack
+## Features at a Glance
 
-- **Framework**: .NET 9.0 / C# 13
-- **UI Platform**: WinUI 3 (Windows App SDK 2.5.1, unpackaged & self-contained `win-x64`)
-- **Rendering & Motion**: `Microsoft.UI.Composition` GPU spring & clip geometry pipeline, DWM transparent host window, `LiquidGlassEngine`, GDI frosted desktop sampling
-- **Media & Lyrics**: `Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager` (GSMTC), `lrclib` synced lyrics client
-- **Notifications & System APIs**: `UserNotificationListener` (Windows toasts), Bluetooth radio/device watcher, WASAPI endpoint volume, `GetSystemPowerStatus`, `FileSystemWatcher`, Win32 `SetWindowRgn` & global hotkeys
-- **Weather & Location**: Open-Meteo forecast & geocoding APIs, `ipwho.is` IP lookup, JSON disk caches
-- **MVVM & Serialization**: `CommunityToolkit.Mvvm`, source-generated `System.Text.Json` contexts
-- **Testing**: xUnit with Moq (396 unit tests)
+### Media
+- Controls Spotify, Apple Music, YouTube, browsers, and VLC via native Windows GSMTC.
+- Synced `lrclib` lyrics (current + next line), interactive drag-to-seek bar, ±15s skip, album-art frost tinting, and audio output route switcher.
 
----
+### Focus
+- Monochrome Pomodoro timer with `25/50m` work, `5/15m` break, and `1–180m` custom presets.
+- Optional **Focus Auto-DND** (silences routine alerts during focus and restores afterward) and completion chime.
 
-## Screens Flow
+### Desktop Tools
+- WASAPI master volume slider, one-tap **Global Microphone Mute**, live battery/charging indicator, headphone status, and smart idle strip (clock, date, Open-Meteo weather).
+- Real-time OS alert capsules for Windows toasts (WhatsApp, Discord, browsers), Bluetooth devices, downloads, and screenshots.
 
-While expanded, scroll the mouse wheel over the island panel to switch seamlessly between the pages (4 core pages + opt-in 5th Developer page):
+### Drop Shelf
+- Drag files, images, or text snippets onto the island — or auto-stage `Win+Shift+S` screenshots.
+- Pinning, inline Quick Note, Quick Look preview, offline `Windows.Media.Ocr` text copy, OLE drag-out (`Drag All`), and one-tap ZIP packaging.
 
-1. **Media** — playback metadata, drag-to-seek timeline, synced lyrics, and transport controls.
-2. **Focus Timer** — monochrome Pomodoro focus timer with presets and custom duration picker.
-3. **System & Control** — monochrome master volume, global mic mute, semantic charging/low battery status, audio route switcher, and screenshot capture.
-4. **Drop Shelf** — NotchDrop-style cross-app file & snippet staging, quick notes, Quick Look, offline OCR, drag-to-external-app, and one-tap ZIP archiving.
-5. **Git & GitHub (Opt-in)** — live branch/commit telemetry, Actions CI, `Fetch`/`Pull`, `+ PR Aç`, 2-step PR Merge, and quick editor/terminal tools.
-
-Clicking the collapsed pill expands the dashboard; clicking outside or pressing the collapse chevron returns to compact mode. Right-click the island or use the tray icon to expand the island, open Settings, trigger Focus shortcuts, or Hide/Show the island.
+### Developer Tools *(Opt-in)*
+- Zero-CPU `.git` watcher + ETag-cached GitHub REST API deck (5th panel).
+- Branch/dirty count, click-to-copy Commit SHA, Actions CI status, safe `Fetch` / `Pull (ff-only)`, `+ New PR`, and 2-step `Merge → Confirm?` with Windows Credential Manager PAT storage.
 
 ---
 
-## Installation & Download (End Users)
+## Screenshots
 
-No .NET 9 SDK, Visual Studio, or Windows App SDK installation is required. Pulse is distributed as a **100% standalone, unpackaged, self-contained single-file executable**.
-
-### 1. Download
-1. Head over to the [GitHub Releases](https://github.com/sandrotonal/pulse/releases) page.
-2. Download the latest **`Pulse.exe`** from Assets.
-3. Move `Pulse.exe` to a permanent location (e.g., `%LOCALAPPDATA%\Programs\Pulse\` or your preferred tools folder).
-
-### 2. First Run & Windows SmartScreen
-Because Pulse is a community-built open-source application without an expensive commercial code-signing certificate, Windows Defender SmartScreen may display an *"Unrecognized app"* warning on the very first launch:
-
-1. Click **More info** (*Daha fazla bilgi*).
-2. Click **Run anyway** (*Yine de çalıştır*).
-
-> [!TIP]
-> Pulse runs immediately in your desktop system tray and top-center screen edge. You can enable **"Windows ile birlikte başlat"** (Launch at Windows startup) directly from the **Settings** window (`Win+Alt+I` -> Gear icon).
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/island-expanded-media.jpg" alt="Expanded Media Dashboard with Spotify and synced lyrics" /><br />
+      <sub><strong>Media Dashboard</strong> — artwork frost, seek bar &amp; live lyrics</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/island-idle.jpg" alt="Smart Idle Strip with clock, date, and weather" /><br />
+      <sub><strong>Smart Idle Strip</strong> — clock, date &amp; local weather</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/images/island-split.jpg" alt="Split Island pairing media playback with Drop Shelf badge" /><br />
+      <sub><strong>Split Island</strong> — media + Drop Shelf / Focus side by side</sub>
+    </td>
+    <td align="center">
+      <img src="docs/images/island-expanded-system.jpg" alt="System & Controls panel" /><br />
+      <sub><strong>System &amp; Controls</strong> — volume, mic mute, battery &amp; output</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/images/island-expanded-shelf.jpg" alt="Drop Shelf panel with pinned items and ZIP action" /><br />
+      <sub><strong>Drop Shelf</strong> — pinning, Quick Look, OCR &amp; ZIP export</sub>
+    </td>
+    <td align="center">
+      <img src="docs/images/island-expanded-dev.jpg" alt="Git & GitHub Developer Workspace panel" /><br />
+      <sub><strong>Developer Workspace</strong> — branch, SHA, Actions CI &amp; PRs</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Developer Guide & Building from Source
+## Quick Start
 
-### Prerequisites
+### Option 1: Portable Executable (Recommended)
+1. Download **`Pulse.exe`** from [GitHub Releases (Latest)](https://github.com/sandrotonal/pulse/releases/latest).
+2. Move it to a permanent folder (e.g., `%LOCALAPPDATA%\Programs\Pulse\`) and launch it.
+3. Click the **globe toggle (`TR | EN`)** in Settings header or **System → Language** to switch languages live.
 
-1. **Windows 10/11** (Build 19041 or newer, recommended Windows 11 Build 26100+)
-2. **.NET 9.0 SDK** ([Download .NET 9](https://dotnet.microsoft.com/download/dotnet/9.0))
+### Option 2: Scoop Manifest
+A ready-to-use Scoop manifest is included at [`packaging/scoop/pulse.json`](packaging/scoop/pulse.json):
+```powershell
+scoop install https://raw.githubusercontent.com/sandrotonal/pulse/main/packaging/scoop/pulse.json
+```
 
-### Building & Running
+### Controls & Hotkeys
+| Input | Action |
+| :--- | :--- |
+| **Click Pill** | Expand / collapse the dashboard |
+| **Mouse Wheel** | Switch pages (Media, Focus, System, Drop Shelf, Developer) |
+| **`Win + Alt + I`** | Show / hide the island |
+| **`Win + Shift + F`** | Start / pause the focus timer |
+| **Click Artwork** | Jump to the active media app |
+| **Tray / Right-Click** | Settings, DND, Startup, Hide / Exit |
 
-Clone the repository and build using the .NET CLI:
+---
+
+## Known Limitations
+
+- **Windows SmartScreen Warning:** Pulse is currently an unsigned open-source build. On first run, click **More info → Run anyway**. SHA-256 checksums are published on every release page.
+- **Exclusive Fullscreen Games:** Auto-hide works reliably on borderless fullscreen and most games; exclusive D3D overlays behave per Windows DWM compositor limits.
+- **Windows 10 Older Builds:** Targets `10.0.17763.0+` with safe fallbacks, though best Liquid Glass and titlebar visuals are on **Windows 11**.
+- **Single-File Size:** Self-contained bundling includes the .NET 9 and Windows App SDK runtimes (~239 MB `.exe`, ~93 MB `.zip`).
+
+---
+
+## Build from Source
+
+Prerequisites: **Windows 10/11 (x64)** and **[.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)**.
 
 ```powershell
-# Clone the repository
 git clone https://github.com/sandrotonal/pulse.git
 cd pulse
 
-# Build the solution (Release)
 dotnet build Pulse.sln -c Release
-
-# Run automated unit tests (439 tests)
 dotnet test tests\Pulse.Tests\Pulse.Tests.csproj -c Release --no-build
-
-# Run the app in development
 dotnet run --project src/Pulse/Pulse.csproj
-```
 
-### Producing the Single-File Release Executable
-
-To produce the standalone unpackaged `Pulse.exe` without external dependencies:
-
-```powershell
+# Produce standalone self-contained exe
 dotnet publish src/Pulse/Pulse.csproj -c Release -r win-x64 -o ./publish
-```
-
-The resulting `publish/Pulse.exe` is completely self-contained and ready for end-user distribution.
-
----
-
-## Usage & Controls
-
-- **Mouse Wheel**: switch expanded pages (Media, Focus Timer, System & Control, Drop Shelf, and opt-in Git & GitHub).
-- **Click Pill**: toggle the expanded dashboard.
-- **Hotkeys**: `Win+Alt+I` shows/hides the island; `Win+Shift+F` starts/pauses the focus timer.
-- **Click Artwork**: deep-link to the app currently owning GSMTC playback (Spotify, browser, VLC, etc.).
-- **Click Alert Capsule**: open the associated target (screenshot image, Downloads folder, focus panel).
-- **Hover**: quick preview with animated live equalizer bars and track details.
-- **Right Click / System Tray**: Expand/collapse the island, Settings window, Focus shortcuts, Notification test triggers, Hide/Exit.
-- **Theme & Glass**: configure Dark/Light/System theme, 0–100% Liquid Glass transparency, and 0–100% artwork tint strength live in Settings.
-
----
-
-## Repository Structure
-
-```text
-pulse/
-├── src/
-│   └── Pulse/                      # Main WinUI 3 Application (.NET 9)
-│       ├── Controls/               # Custom UI controls (PulseSeekBar)
-│       ├── Core/                   # Platform-neutral Core library (Pulse.Core)
-│       │   ├── Animation/          # Spring presets, Surface layout & SetWindowRgn pixel math
-│       │   ├── Events/             # Pub/sub event models
-│       │   ├── Interfaces/         # Service & platform abstractions
-│       │   ├── Models/             # Settings, Media, Focus, System, Developer & Weather models
-│       │   └── Services/           # State machine, LiquidGlassEngine, Developer (Git/GitHub), Downloads, Weather & Settings
-│       ├── Services/               # Windows platform integrations
-│       │   ├── Artwork/            # Album art extraction & disk cache
-│       │   ├── Glass/              # DesktopFrostService behind-island blur sampling
-│       │   ├── Lyrics/             # lrclib synced lyrics client
-│       │   ├── Media/              # GSMTC media session & playback controller
-│       │   └── System/             # Toast listener, Bluetooth, Startup, Screenshot, Tray, Credential Store & WASAPI audio
-│       ├── ViewModels/             # MVVM ViewModels (Island, Settings, Media)
-│       ├── Views/                  # Island & Settings windows
-│       └── Assets/                 # App icons and graphics
-├── tests/
-│   └── Pulse.Tests/                # xUnit Automated Tests (439 tests)
-├── docs/
-│   └── images/                     # Live WinUI 3 application screenshots
-├── Pulse.sln                       # Visual Studio / .NET Solution
-└── README.md
 ```
 
 ---
 
 ## Contributing
 
-Contributions are always welcome. Feel free to open issues, submit pull requests, or request new features.
+Pull requests, bug reports, and feature suggestions are welcome! Fork the repo, create a branch, ensure all 439 tests pass, and open a PR.
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## Author
 
----
+Built by [Ömer Özbay](https://gucluyumhe.dev) ([@sandrotonal](https://github.com/sandrotonal)).
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more [![Securify Security Status](https://img.shields.io/badge/securify-verified-green?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIlMjM1OGE2ZmYiPjxwYXRoIGQ9Ik0gMTI4IDE5MiBMIDEyOCAyNTYgTCA2NC41IDI1NiBMIDMyIDIyMyBMIDAgMTkyIEwgMCAxMjggTCA2NCAxMjggWiBNIDI1NiAxOTIgTCAyNTYgMjU2IEwgMTkyLjUgMjU2IEwgMTYwIDIyMyBMIDEyOCAxOTIgTCAxMjggMTI4IEwgMTkyIDEyOCBaIE0gMTI4IDY0IEwgMTI4IDEyOCBMIDY0LjUgMTI4IEwgMzIgOTUgTCAwIDY0IEwgMCAwIEwgNjQgMCBaIE0gMjU2IDY0IEwgMjU2IDEyOCBMIDE5Mi41IDEyOCBMIDE2MCA5NSBMIDEyOCA2NCBMIDEyOCAwIEwgMTkyIDAgWiIvPjwvc3ZnPg==)](https://securify.dev)
-
+Distributed under the MIT License. See `LICENSE` for more information. [![Securify Security Status](https://img.shields.io/badge/securify-verified-green?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIlMjM1OGE2ZmYiPjxwYXRoIGQ9Ik0gMTI4IDE5MiBMIDEyOCAyNTYgTCA2NC41IDI1NiBMIDMyIDIyMyBMIDAgMTkyIEwgMCAxMjggTCA2NCAxMjggWiBNIDI1NiAxOTIgTCAyNTYgMjU2IEwgMTkyLjUgMjU2IEwgMTYwIDIyMyBMIDEyOCAxOTIgTCAxMjggMTI4IEwgMTkyIDEyOCBaIE0gMTI4IDY0IEwgMTI4IDEyOCBMIDY0LjUgMTI4IEwgMzIgOTUgTCAwIDY0IEwgMCAwIEwgNjQgMCBaIE0gMjU2IDY0IEwgMjU2IDEyOCBMIDE5Mi41IDEyOCBMIDE2MCA5NSBMIDEyOCA2NCBMIDEyOCAwIEwgMTkyIDAgWiIvPjwvc3ZnPg==)](https://securify.dev)
