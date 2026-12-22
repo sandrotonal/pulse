@@ -225,7 +225,7 @@ public static class GitStatusParser
     {
         if (string.IsNullOrWhiteSpace(line))
         {
-            return (fallbackSha, "Henüz commit yok", string.Empty);
+            return (fallbackSha, Pulse.Core.Localization.AppLocalization.Get("Dev_NoCommitsYet"), string.Empty);
         }
 
         var parts = line.TrimEnd('\r', '\n').Split('\x1f');

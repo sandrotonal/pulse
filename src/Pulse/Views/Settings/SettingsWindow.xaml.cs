@@ -18,6 +18,7 @@ public sealed partial class SettingsWindow : Window
     {
         InitializeComponent();
         SettingsRoot.DataContext = viewModel;
+        Title = Pulse.Core.Localization.AppLocalization.Get("Settings_WindowTitle");
         _hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
         FitToWorkArea();
@@ -133,6 +134,11 @@ public sealed partial class SettingsWindow : Window
         if (args.PropertyName == nameof(SettingsViewModel.ThemeIndex))
         {
             ApplyTheme(viewModel.ThemeIndex);
+        }
+        else if (args.PropertyName == nameof(SettingsViewModel.LanguageIndex))
+        {
+            Title = Pulse.Core.Localization.AppLocalization.Get("Settings_WindowTitle");
+            UpdateLanguageToggleVisuals();
         }
         else if (args.PropertyName is nameof(SettingsViewModel.StatusMessage) or nameof(SettingsViewModel.IsStatusError)
                  or nameof(SettingsViewModel.LocationStatusMessage) or nameof(SettingsViewModel.IsLocationError))
@@ -303,10 +309,10 @@ public sealed partial class SettingsWindow : Window
         {
             XamlRoot = SettingsRoot.XamlRoot,
             RequestedTheme = SettingsRoot.ActualTheme,
-            Title = "Varsayılana dönülsün mü?",
-            Content = "Tüm ayarlar ilk kurulum değerlerine sıfırlanacak. Bu işlem geri alınamaz.",
-            PrimaryButtonText = "Sıfırla",
-            CloseButtonText = "Vazgeç",
+            Title = Pulse.Core.Localization.AppLocalization.Get("Settings_ResetDialogTitle"),
+            Content = Pulse.Core.Localization.AppLocalization.Get("Settings_ResetDialogContent"),
+            PrimaryButtonText = Pulse.Core.Localization.AppLocalization.Get("Island_Reset"),
+            CloseButtonText = Pulse.Core.Localization.AppLocalization.Get("Settings_ResetDialogCancel"),
             DefaultButton = ContentDialogButton.Primary
         };
 
@@ -364,6 +370,54 @@ public sealed partial class SettingsWindow : Window
         }
 
         UpdateTitleBarChrome(isLight);
+        UpdateLanguageToggleVisuals();
+    }
+
+    private void OnQuickLanguageTrClick(object sender, RoutedEventArgs e)
+    {
+        if (SettingsRoot.DataContext is SettingsViewModel viewModel)
+        {
+            viewModel.LanguageIndex = 1;
+            UpdateLanguageToggleVisuals();
+        }
+    }
+
+    private void OnQuickLanguageEnClick(object sender, RoutedEventArgs e)
+    {
+        if (SettingsRoot.DataContext is SettingsViewModel viewModel)
+        {
+            viewModel.LanguageIndex = 2;
+            UpdateLanguageToggleVisuals();
+        }
+    }
+
+    private void UpdateLanguageToggleVisuals()
+    {
+        if (LangTrButton is null || LangEnButton is null)
+        {
+            return;
+        }
+
+        var isTurkish = string.Equals(
+            Pulse.Core.Localization.AppLocalization.CurrentLanguageCode,
+            Pulse.Core.Localization.AppLocalization.TurkishLanguage,
+            StringComparison.Ordinal);
+
+        var activeBg = SettingsRoot.Resources.TryGetValue("SettingsButtonBackground", out var bgObj) && bgObj is Microsoft.UI.Xaml.Media.Brush b1
+            ? b1
+            : new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        var activeFg = SettingsRoot.Resources.TryGetValue("SettingsAccent", out var fgObj) && fgObj is Microsoft.UI.Xaml.Media.Brush b2
+            ? b2
+            : new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.White);
+        var inactiveFg = SettingsRoot.Resources.TryGetValue("SettingsSecondary", out var inObj) && inObj is Microsoft.UI.Xaml.Media.Brush b3
+            ? b3
+            : activeFg;
+        var transparent = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+
+        LangTrButton.Background = isTurkish ? activeBg : transparent;
+        LangTrButton.Foreground = isTurkish ? activeFg : inactiveFg;
+        LangEnButton.Background = isTurkish ? transparent : activeBg;
+        LangEnButton.Foreground = isTurkish ? inactiveFg : activeFg;
     }
 
     private void UpdateTitleBarChrome(bool isLight)

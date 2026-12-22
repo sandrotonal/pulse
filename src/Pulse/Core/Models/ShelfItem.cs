@@ -21,7 +21,7 @@ public sealed record ShelfItem(
     bool IsPinned = false)
 {
     public string SizeLabel => Kind == ShelfItemKind.Folder
-        ? "Klasör"
+        ? Pulse.Core.Localization.AppLocalization.Get("Shelf_SizeFolder")
         : FormatByteSize(FileSizeBytes);
 
     public string TooltipText => $"{DisplayName} ({SizeLabel})";

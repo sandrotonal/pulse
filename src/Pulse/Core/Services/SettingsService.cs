@@ -258,6 +258,7 @@ public sealed class SettingsService : ISettingsService, IDisposable
             TopOffset = Math.Clamp(settings.TopOffset, 0, 200),
             IslandScale = Math.Clamp(settings.IslandScale, 80, 125),
             Theme = NormalizeTheme(settings.Theme),
+            Language = Core.Localization.AppLocalization.NormalizeLanguageSetting(settings.Language),
             AnimationIntensity = settings.AnimationIntensity is "Minimal" or "Dynamic" ? settings.AnimationIntensity : "Normal",
             TransparencyLevel = Math.Clamp(settings.TransparencyLevel, 0, 100),
             ArtworkTintStrength = Math.Clamp(settings.ArtworkTintStrength, 0, 100),

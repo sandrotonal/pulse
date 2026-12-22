@@ -3,8 +3,10 @@ using Pulse.Core.Services;
 
 namespace Pulse.Tests;
 
+[Collection("Localization")]
 public sealed class IslandCarouselNavigationTests
 {
+    public IslandCarouselNavigationTests() => Pulse.Core.Localization.AppLocalization.SetLanguage("tr");
     [Fact]
     public void FocusTimerPresetsInitializeCorrectDurations()
     {

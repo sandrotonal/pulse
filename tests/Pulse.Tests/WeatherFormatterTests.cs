@@ -3,8 +3,10 @@ using Pulse.Core.Services.Weather;
 
 namespace Pulse.Tests;
 
+[Collection("Localization")]
 public sealed class WeatherFormatterTests
 {
+    public WeatherFormatterTests() => Pulse.Core.Localization.AppLocalization.SetLanguage("tr");
     [Fact]
     public void FormatsClockWithTurkishCulture()
     {

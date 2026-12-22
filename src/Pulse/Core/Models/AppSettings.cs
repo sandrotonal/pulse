@@ -28,6 +28,8 @@ public sealed record AppSettings
     /// <summary>Animation speed percentage (70-140); 100 = the profile's native speed.</summary>
     public int MotionSpeed { get; init; } = 100;
     public string Theme { get; init; } = "System";
+    /// <summary>"Auto" follows Windows UI language (tr -> Turkish, others -> English); "tr" or "en" overrides.</summary>
+    public string Language { get; init; } = "Auto";
     public string AnimationIntensity { get; init; } = "Normal";
     public int TopOffset { get; init; } = 14;
     public int IslandScale { get; init; } = 100;
@@ -108,6 +110,7 @@ public sealed record AppSettings
             && ArtworkTintStrength == other.ArtworkTintStrength
             && MotionSpeed == other.MotionSpeed
             && string.Equals(Theme, other.Theme, StringComparison.Ordinal)
+            && string.Equals(Language, other.Language, StringComparison.Ordinal)
             && string.Equals(AnimationIntensity, other.AnimationIntensity, StringComparison.Ordinal)
             && TopOffset == other.TopOffset
             && IslandScale == other.IslandScale
@@ -150,6 +153,7 @@ public sealed record AppSettings
         var hash = new HashCode();
         hash.Add(StartWithWindows);
         hash.Add(Theme, StringComparer.Ordinal);
+        hash.Add(Language, StringComparer.Ordinal);
         hash.Add(TopOffset);
         hash.Add(IslandScale);
         hash.Add(EnableDeveloperWorkspace);

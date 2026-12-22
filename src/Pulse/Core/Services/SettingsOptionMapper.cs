@@ -69,4 +69,18 @@ public static class SettingsOptionMapper
         => string.Equals(source, "Manual", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
 
     public static string FromIdleLocationSourceIndex(int index) => index == 1 ? "Manual" : "Auto";
+
+    public static int ToLanguageIndex(string? language) => Core.Localization.AppLocalization.NormalizeLanguageSetting(language) switch
+    {
+        Core.Localization.AppLocalization.TurkishLanguage => 1,
+        Core.Localization.AppLocalization.EnglishLanguage => 2,
+        _ => 0
+    };
+
+    public static string FromLanguageIndex(int index) => index switch
+    {
+        1 => Core.Localization.AppLocalization.TurkishLanguage,
+        2 => Core.Localization.AppLocalization.EnglishLanguage,
+        _ => Core.Localization.AppLocalization.AutoLanguage
+    };
 }

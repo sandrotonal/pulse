@@ -562,13 +562,15 @@ public sealed class DropShelfService : IDropShelfService
     {
         if (kind == ShelfItemKind.Folder)
         {
-            return "KLASÖR";
+            return Pulse.Core.Localization.AppLocalization.Get("Shelf_BadgeFolder");
         }
 
         var ext = Path.GetExtension(normalizedPath).TrimStart('.');
         if (string.IsNullOrWhiteSpace(ext))
         {
-            return kind == ShelfItemKind.Text ? "METİN" : "DOSYA";
+            return kind == ShelfItemKind.Text
+                ? Pulse.Core.Localization.AppLocalization.Get("Shelf_BadgeText")
+                : Pulse.Core.Localization.AppLocalization.Get("Shelf_BadgeFile");
         }
 
         return ext.Length > 5 ? ext[..5].ToUpperInvariant() : ext.ToUpperInvariant();
@@ -617,9 +619,10 @@ public sealed class DropShelfService : IDropShelfService
 
     private static string BuildTextPreviewFileName(string trimmedText)
     {
+        var fallback = Pulse.Core.Localization.AppLocalization.Get("Shelf_KindText");
         var firstLine = trimmedText
             .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-            .FirstOrDefault() ?? "Metin";
+            .FirstOrDefault() ?? fallback;
         firstLine = firstLine.Trim();
         if (firstLine.Length > 22)
         {
@@ -627,7 +630,7 @@ public sealed class DropShelfService : IDropShelfService
         }
 
         var safe = SanitizeFileName(firstLine);
-        return string.IsNullOrWhiteSpace(safe) ? "Metin" : safe;
+        return string.IsNullOrWhiteSpace(safe) ? fallback : safe;
     }
 
     private static string SanitizeFileName(string raw)

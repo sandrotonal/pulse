@@ -35,7 +35,7 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
     private ImageSource? _compactArtworkImage;
     private uint _artworkAccentColor = 0xFF007AFFu;
     private LyricsResult? _lyrics;
-    private string _currentLyricLine = "Sözler aranıyor";
+    private string _currentLyricLine = Pulse.Core.Localization.AppLocalization.Get("Media_SearchingLyrics");
     private string _nextLyricLine = "";
     private string? _lyricsLookupKey;
     private double? _seekPreviewPercent;
@@ -69,6 +69,7 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
         _playbackTicker.Tick += OnPlaybackTickerTick;
         _stateMachine.StateChanged += OnIslandStateChanged;
         _settingsService.SettingsChanged += OnSettingsChanged;
+        Pulse.Core.Localization.AppLocalization.LanguageChanged += OnAppLanguageChanged;
         PreviousCommand = new AsyncCommand(() => _playbackController.PreviousAsync());
         PlayPauseCommand = new AsyncCommand(() => _playbackController.TogglePlayPauseAsync());
         NextCommand = new AsyncCommand(() => _playbackController.NextAsync());
@@ -92,6 +93,7 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
             if (SetProperty(ref _currentTrack, value))
             {
                 OnPropertyChanged(nameof(HasTrack));
+                OnPropertyChanged(nameof(CurrentTrackTitle));
                 OnPropertyChanged(nameof(IsPlaying));
                 OnPropertyChanged(nameof(CanTogglePlayback));
                 OnPropertyChanged(nameof(CanGoNext));
@@ -240,7 +242,8 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
             }
         }
     }
-    public string SeekStatus => _seekStatus ?? "WINDOWS MEDIA OTURUMU";
+    public string CurrentTrackTitle => CurrentTrack?.Title ?? Pulse.Core.Localization.AppLocalization.Get("Media_StartMusic");
+    public string SeekStatus => _seekStatus ?? Pulse.Core.Localization.AppLocalization.Get("Media_WindowsSession");
     public Microsoft.UI.Xaml.Visibility SeekControlsVisibility => CurrentTrack?.CanSeek == true
         ? Microsoft.UI.Xaml.Visibility.Visible
         : Microsoft.UI.Xaml.Visibility.Collapsed;
@@ -452,6 +455,7 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
         _disposed = true;
         _mediaSessionService.CurrentTrackChanged -= OnCurrentTrackChanged;
         _settingsService.SettingsChanged -= OnSettingsChanged;
+        Pulse.Core.Localization.AppLocalization.LanguageChanged -= OnAppLanguageChanged;
         _stateMachine.StateChanged -= OnIslandStateChanged;
         _stateTimer.Stop();
         _stateTimer.Tick -= OnStateTimerTick;
@@ -615,7 +619,9 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
         var succeeded = await execute();
         _seekPreviewPercent = null;
         OnPropertyChanged(nameof(SeekPercent));
-        _seekStatus = succeeded ? "KONUM GÜNCELLENDİ" : "BU İÇERİK SARMA İŞLEMİNİ DESTEKLEMİYOR";
+        _seekStatus = succeeded
+            ? Pulse.Core.Localization.AppLocalization.Get("Media_PositionUpdated")
+            : Pulse.Core.Localization.AppLocalization.Get("Media_SeekUnsupported");
         OnPropertyChanged(nameof(SeekStatus));
         return succeeded;
     }
@@ -728,7 +734,8 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
 
             _lyricsLookupKey = null;
             _lyrics = null;
-            SetLyricLines("Şarkı sözleri kapalı", string.Empty);
+            _lyricStatusKey = "Media_LyricsOff";
+            SetLyricLines(Pulse.Core.Localization.AppLocalization.Get("Media_LyricsOff"), string.Empty);
             OnPropertyChanged(nameof(HasLyrics));
             return;
         }
@@ -745,12 +752,14 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
             var lookupKey = track is null ? null : string.Join("|", track.Title, track.Artist, track.Album, track.Duration?.TotalSeconds.ToString("0"));
             _lyricsLookupKey = lookupKey;
             _lyrics = null;
-            SetLyricLines("Sözler aranıyor", string.Empty);
+            _lyricStatusKey = "Media_SearchingLyrics";
+            SetLyricLines(Pulse.Core.Localization.AppLocalization.Get("Media_SearchingLyrics"), string.Empty);
             OnPropertyChanged(nameof(HasLyrics));
 
             if (track is null || string.IsNullOrWhiteSpace(track.Title) || string.IsNullOrWhiteSpace(track.Artist))
             {
-                SetLyricLines("Bu parça için söz bilgisi yok", string.Empty);
+                _lyricStatusKey = "Media_NoLyrics";
+            SetLyricLines(Pulse.Core.Localization.AppLocalization.Get("Media_NoLyrics"), string.Empty);
                 return;
             }
 
@@ -786,7 +795,8 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         if (_lyrics is null)
         {
-            SetLyricLines("Bu parça için söz bilgisi yok", string.Empty);
+            _lyricStatusKey = "Media_NoLyrics";
+            SetLyricLines(Pulse.Core.Localization.AppLocalization.Get("Media_NoLyrics"), string.Empty);
             return;
         }
 
@@ -805,13 +815,49 @@ public sealed class MediaViewModel : INotifyPropertyChanged, IAsyncDisposable
                 }
             }
 
+            _lyricStatusKey = null;
             SetLyricLines(_lyrics.Lines[index].Text, index + 1 < _lyrics.Lines.Count ? _lyrics.Lines[index + 1].Text : string.Empty);
             return;
         }
 
         var plainLines = _lyrics.PlainLines;
-        SetLyricLines(plainLines.Count > 0 ? plainLines[0] : "Söz bulundu", plainLines.Count > 1 ? plainLines[1] : string.Empty);
+        _lyricStatusKey = plainLines.Count > 0 ? null : "Media_LyricsFound";
+        SetLyricLines(plainLines.Count > 0 ? plainLines[0] : Pulse.Core.Localization.AppLocalization.Get("Media_LyricsFound"), plainLines.Count > 1 ? plainLines[1] : string.Empty);
     }
+
+    private void OnAppLanguageChanged(object? sender, string languageCode)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (_dispatcherQueue.HasThreadAccess)
+        {
+            NotifyLocalizationChanged();
+        }
+        else
+        {
+            _dispatcherQueue.TryEnqueue(NotifyLocalizationChanged);
+        }
+    }
+
+    private void NotifyLocalizationChanged()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        OnPropertyChanged(nameof(CurrentTrackTitle));
+        OnPropertyChanged(nameof(SeekStatus));
+        if (_lyricStatusKey is not null)
+        {
+            SetLyricLines(Pulse.Core.Localization.AppLocalization.Get(_lyricStatusKey), string.Empty);
+        }
+    }
+
+    private string? _lyricStatusKey = "Media_SearchingLyrics";
 
     private void SetLyricLines(string current, string next)
     {

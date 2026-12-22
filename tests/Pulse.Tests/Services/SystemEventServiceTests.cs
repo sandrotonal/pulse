@@ -4,8 +4,10 @@ using Xunit;
 
 namespace Pulse.Tests.Services;
 
+[Collection("Localization")]
 public sealed class SystemEventServiceTests
 {
+    public SystemEventServiceTests() => Pulse.Core.Localization.AppLocalization.SetLanguage("tr");
     [Fact]
     public void ReportBatteryStatus_LowBattery_PublishesWarningPriority()
     {

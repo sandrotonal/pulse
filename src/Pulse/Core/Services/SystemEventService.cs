@@ -1,5 +1,6 @@
 using Pulse.Core.Events;
 using Pulse.Core.Interfaces;
+using Pulse.Core.Localization;
 
 namespace Pulse.Core.Services;
 
@@ -23,8 +24,12 @@ public sealed class SystemEventService : ISystemEventService
         }
         var clamped = Math.Clamp(percentage, 0, 100);
         var priority = isLowBattery ? EventPriority.Warning : EventPriority.Informational;
-        var title = isLowBattery ? "Düşük Pil" : (isCharging ? "Şarj Oluyor" : "Pil");
-        var subtitle = isLowBattery ? $"%{clamped} kaldı" : $"%{clamped}";
+        var title = isLowBattery
+            ? AppLocalization.Get("System_LowBattery")
+            : (isCharging ? AppLocalization.Get("System_Charging") : AppLocalization.Get("System_Battery"));
+        var subtitle = isLowBattery
+            ? AppLocalization.Format("System_BatteryRemainingFmt", clamped)
+            : (AppLocalization.CurrentLanguageCode == AppLocalization.TurkishLanguage ? $"%{clamped}" : $"{clamped}%");
         var glyph = isCharging ? "\uEBAA" : (isLowBattery ? "\uEBA0" : "\uEBA2");
 
         var evt = new SystemNotificationEvent(
@@ -51,8 +56,8 @@ public sealed class SystemEventService : ISystemEventService
         var evt = new SystemNotificationEvent(
             "power_connected",
             EventCategory.Battery,
-            "Güç Bağlandı",
-            $"%{clamped} pil",
+            AppLocalization.Get("System_PowerConnected"),
+            AppLocalization.Format("System_BatteryPercentFmt", clamped),
             "\uEBAA",
             EventPriority.Informational,
             TimeSpan.FromSeconds(2.8)
@@ -68,12 +73,12 @@ public sealed class SystemEventService : ISystemEventService
             return;
         }
 
-        var name = string.IsNullOrWhiteSpace(deviceName) ? "Bluetooth Cihazı" : deviceName;
+        var name = string.IsNullOrWhiteSpace(deviceName) ? AppLocalization.Get("System_BluetoothDevice") : deviceName;
         var evt = new SystemNotificationEvent(
             $"bt_{name}",
             EventCategory.Bluetooth,
             name,
-            isConnected ? "Bağlandı" : "Bağlantı Kesildi",
+            isConnected ? AppLocalization.Get("System_Connected") : AppLocalization.Get("System_Disconnected"),
             "\uE702",
             EventPriority.Informational,
             TimeSpan.FromSeconds(2.8)
@@ -90,11 +95,12 @@ public sealed class SystemEventService : ISystemEventService
         }
 
         var clamped = Math.Clamp(volumePercentage, 0, 100);
+        var percentText = AppLocalization.CurrentLanguageCode == AppLocalization.TurkishLanguage ? $"%{clamped}" : $"{clamped}%";
         var evt = new SystemNotificationEvent(
             "audio_status",
             EventCategory.Audio,
-            isMuted ? "Sessiz" : "Ses",
-            isMuted ? "Ses kapatıldı" : $"%{clamped}",
+            isMuted ? AppLocalization.Get("System_Muted") : AppLocalization.Get("System_Volume"),
+            isMuted ? AppLocalization.Get("System_VolumeMuted") : percentText,
             isMuted ? "\uE74F" : "\uE995",
             EventPriority.Routine,
             TimeSpan.FromSeconds(1.8)
@@ -110,12 +116,12 @@ public sealed class SystemEventService : ISystemEventService
             return;
         }
 
-        var name = string.IsNullOrWhiteSpace(deviceName) ? "Hoparlör" : deviceName;
+        var name = string.IsNullOrWhiteSpace(deviceName) ? AppLocalization.Get("System_Speaker") : deviceName;
         var icon = string.IsNullOrWhiteSpace(glyph) ? "\uE7F5" : glyph;
         var evt = new SystemNotificationEvent(
             "audio_endpoint_changed",
             EventCategory.Audio,
-            "Ses Çıkışı",
+            AppLocalization.Get("System_AudioOutput"),
             name,
             icon,
             EventPriority.Informational,
@@ -132,11 +138,13 @@ public sealed class SystemEventService : ISystemEventService
             return;
         }
 
-        var fileName = string.IsNullOrWhiteSpace(filePath) ? "Ekran Görüntüsü" : System.IO.Path.GetFileName(filePath);
+        var fileName = string.IsNullOrWhiteSpace(filePath)
+            ? AppLocalization.Get("System_Screenshot")
+            : System.IO.Path.GetFileName(filePath);
         var evt = new SystemNotificationEvent(
             "screenshot_saved",
             EventCategory.Screenshot,
-            "Ekran Görüntüsü Kaydedildi",
+            AppLocalization.Get("System_ScreenshotSaved"),
             fileName,
             "\uE722",
             EventPriority.Informational,
@@ -167,7 +175,7 @@ public sealed class SystemEventService : ISystemEventService
         var evt = new SystemNotificationEvent(
             id,
             EventCategory.SystemToast,
-            string.IsNullOrWhiteSpace(title) ? "Windows Bildirimi" : title,
+            string.IsNullOrWhiteSpace(title) ? AppLocalization.Get("System_WindowsNotification") : title,
             subtitle ?? string.Empty,
             string.IsNullOrWhiteSpace(iconGlyph) ? "\uE7E7" : iconGlyph,
             isUrgent ? EventPriority.Warning : EventPriority.Informational,

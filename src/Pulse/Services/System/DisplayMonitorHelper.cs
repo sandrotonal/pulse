@@ -46,7 +46,7 @@ internal static class DisplayMonitorHelper
         {
             new(
                 PrimaryDeviceToken,
-                "Birincil ekran",
+                Pulse.Core.Localization.AppLocalization.Get("System_MonitorPrimary"),
                 true,
                 primary.MonitorRect.Left,
                 primary.MonitorRect.Top,
@@ -54,7 +54,7 @@ internal static class DisplayMonitorHelper
                 primary.MonitorRect.Bottom),
             new(
                 FollowCursorDeviceToken,
-                "İmlecin bulunduğu ekran",
+                Pulse.Core.Localization.AppLocalization.Get("System_MonitorFollowCursor"),
                 false,
                 primary.MonitorRect.Left,
                 primary.MonitorRect.Top,
@@ -68,8 +68,8 @@ internal static class DisplayMonitorHelper
             var width = Math.Max(0, m.MonitorRect.Right - m.MonitorRect.Left);
             var height = Math.Max(0, m.MonitorRect.Bottom - m.MonitorRect.Top);
             var label = m.IsPrimary
-                ? $"Ekran {i + 1} — {width}×{height} (Ana)"
-                : $"Ekran {i + 1} — {width}×{height}";
+                ? Pulse.Core.Localization.AppLocalization.Format("System_MonitorNamedPrimaryFmt", i + 1, width, height)
+                : Pulse.Core.Localization.AppLocalization.Format("System_MonitorNamedFmt", i + 1, width, height);
 
             options.Add(new DisplayMonitorOption(
                 m.DeviceName,
@@ -87,7 +87,7 @@ internal static class DisplayMonitorHelper
         {
             options.Add(new DisplayMonitorOption(
                 currentSelection,
-                $"Bağlı değil ({currentSelection})",
+                Pulse.Core.Localization.AppLocalization.Format("System_MonitorDisconnectedFmt", currentSelection),
                 false,
                 0,
                 0,

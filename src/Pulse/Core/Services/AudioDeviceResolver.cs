@@ -68,7 +68,7 @@ public static class AudioDeviceResolver
     {
         if (string.IsNullOrWhiteSpace(deviceName))
         {
-            return "Hoparlör";
+            return Pulse.Core.Localization.AppLocalization.Get("System_Speaker");
         }
 
         var name = deviceName.Trim();

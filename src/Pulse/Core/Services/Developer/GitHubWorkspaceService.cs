@@ -100,19 +100,19 @@ public sealed class GitHubWorkspaceService : IGitHubWorkspaceService
     {
         if (_disposed)
         {
-            return new GitHubMergeResult(false, false, "Servis kapatıldı.");
+            return new GitHubMergeResult(false, false, Pulse.Core.Localization.AppLocalization.Get("Dev_ServiceDisposed"));
         }
 
         var slug = GitStatusParser.NormalizeGitHubSlug(ownerRepo);
         if (string.IsNullOrEmpty(slug) || pullNumber <= 0)
         {
-            return new GitHubMergeResult(false, false, "Geçersiz repo veya PR numarası.");
+            return new GitHubMergeResult(false, false, Pulse.Core.Localization.AppLocalization.Get("Dev_InvalidRepoOrPr"));
         }
 
         var token = _tokenProvider?.Invoke()?.Trim();
         if (string.IsNullOrEmpty(token))
         {
-            return new GitHubMergeResult(false, false, "PR merge için GitHub token gerekli.");
+            return new GitHubMergeResult(false, false, Pulse.Core.Localization.AppLocalization.Get("Dev_TokenRequiredForMerge"));
         }
 
         var normalizedMethod = mergeMethod?.ToLowerInvariant() switch
@@ -155,16 +155,16 @@ public sealed class GitHubWorkspaceService : IGitHubWorkspaceService
                 return new GitHubMergeResult(
                     Success: true,
                     Merged: body?.Merged ?? true,
-                    Message: $"PR #{pullNumber} birleştirildi.",
+                    Message: Pulse.Core.Localization.AppLocalization.Format("Dev_PrMergedFmt", pullNumber),
                     Sha: body?.Sha);
             }
 
             return response.StatusCode switch
             {
-                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => new GitHubMergeResult(false, false, "Token yazma yetkisi yetersiz (repo izni gerekli)."),
-                HttpStatusCode.NotFound => new GitHubMergeResult(false, false, "PR bulunamadı."),
-                HttpStatusCode.MethodNotAllowed => new GitHubMergeResult(false, false, "PR merge engelli (check veya onay bekliyor)."),
-                HttpStatusCode.Conflict => new GitHubMergeResult(false, false, "Merge çakışması veya dal güncel değil."),
+                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => new GitHubMergeResult(false, false, Pulse.Core.Localization.AppLocalization.Get("Dev_TokenWriteScopeRequired")),
+                HttpStatusCode.NotFound => new GitHubMergeResult(false, false, Pulse.Core.Localization.AppLocalization.Get("Dev_PrNotFound")),
+                HttpStatusCode.MethodNotAllowed => new GitHubMergeResult(false, false, Pulse.Core.Localization.AppLocalization.Get("Dev_PrMergeBlocked")),
+                HttpStatusCode.Conflict => new GitHubMergeResult(false, false, Pulse.Core.Localization.AppLocalization.Get("Dev_MergeConflict")),
                 _ => new GitHubMergeResult(false, false, $"GitHub HTTP {(int)response.StatusCode}")
             };
         }
@@ -174,7 +174,7 @@ public sealed class GitHubWorkspaceService : IGitHubWorkspaceService
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException or JsonException)
         {
-            return new GitHubMergeResult(false, false, "GitHub merge isteği tamamlanamadı.");
+            return new GitHubMergeResult(false, false, Pulse.Core.Localization.AppLocalization.Get("Dev_MergeFailed"));
         }
     }
 
@@ -202,7 +202,7 @@ public sealed class GitHubWorkspaceService : IGitHubWorkspaceService
             return cacheEntry.LastSnapshot is not null
                 ? cacheEntry.LastSnapshot with
                 {
-                    ErrorMessage = "GitHub API hız sınırı aşıldı; token ekleyebilir veya bekleyebilirsiniz."
+                    ErrorMessage = Pulse.Core.Localization.AppLocalization.Get("Dev_RateLimitExceeded")
                 }
                 : new GitHubRepositorySnapshot(
                     slug,
@@ -210,7 +210,7 @@ public sealed class GitHubWorkspaceService : IGitHubWorkspaceService
                     [],
                     RateLimitRemaining: 0,
                     now,
-                    "GitHub API hız sınırı aşıldı.");
+                    Pulse.Core.Localization.AppLocalization.Get("Dev_RateLimitShort"));
         }
 
         var token = _tokenProvider?.Invoke()?.Trim();
@@ -274,8 +274,8 @@ public sealed class GitHubWorkspaceService : IGitHubWorkspaceService
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException or JsonException)
         {
             return cacheEntry.LastSnapshot is not null
-                ? cacheEntry.LastSnapshot with { ErrorMessage = "GitHub bağlantısı zaman aşımına uğradı." }
-                : new GitHubRepositorySnapshot(slug, [], [], null, now, "GitHub bağlantısı kurulamadı.");
+                ? cacheEntry.LastSnapshot with { ErrorMessage = Pulse.Core.Localization.AppLocalization.Get("Dev_Timeout") }
+                : new GitHubRepositorySnapshot(slug, [], [], null, now, Pulse.Core.Localization.AppLocalization.Get("Dev_ConnectionFailed"));
         }
     }
 
@@ -297,14 +297,14 @@ public sealed class GitHubWorkspaceService : IGitHubWorkspaceService
 
         if (IsRateLimited(response))
         {
-            return (null, cacheEntry.RunsETag, remaining ?? 0, ParseRateLimitReset(response, _timeProvider.GetUtcNow()), false, "GitHub API hız sınırı aşıldı.");
+            return (null, cacheEntry.RunsETag, remaining ?? 0, ParseRateLimitReset(response, _timeProvider.GetUtcNow()), false, Pulse.Core.Localization.AppLocalization.Get("Dev_RateLimitShort"));
         }
 
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.NotFound)
         {
             var err = response.StatusCode == HttpStatusCode.Unauthorized
-                ? "GitHub token geçersiz."
-                : "Repo veya Actions erişilemedi (özel repo ise token gerekli).";
+                ? Pulse.Core.Localization.AppLocalization.Get("Dev_InvalidToken")
+                : Pulse.Core.Localization.AppLocalization.Get("Dev_RepoOrActionsInaccessible");
             return (null, cacheEntry.RunsETag, remaining, null, false, err);
         }
 
@@ -349,13 +349,15 @@ public sealed class GitHubWorkspaceService : IGitHubWorkspaceService
 
         if (IsRateLimited(response))
         {
-            return (null, cacheEntry.PullsETag, remaining ?? 0, ParseRateLimitReset(response, _timeProvider.GetUtcNow()), false, "GitHub API hız sınırı aşıldı.");
+            return (null, cacheEntry.PullsETag, remaining ?? 0, ParseRateLimitReset(response, _timeProvider.GetUtcNow()), false, Pulse.Core.Localization.AppLocalization.Get("Dev_RateLimitShort"));
         }
 
         if (!response.IsSuccessStatusCode)
         {
             return (null, cacheEntry.PullsETag, remaining, null, false,
-                response.StatusCode == HttpStatusCode.NotFound ? "Repo bulunamadı (özel repo ise token gerekli)." : $"GitHub HTTP {(int)response.StatusCode}");
+                response.StatusCode == HttpStatusCode.NotFound
+                    ? Pulse.Core.Localization.AppLocalization.Get("Dev_RepoNotFound")
+                    : $"GitHub HTTP {(int)response.StatusCode}");
         }
 
         var dtos = await response.Content.ReadFromJsonAsync(

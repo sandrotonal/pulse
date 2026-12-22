@@ -35,7 +35,7 @@ public sealed partial class IslandWindow
             }
 
             e.AcceptedOperation = DataPackageOperation.Copy;
-            e.DragUIOverride.Caption = "Rafa Bırak";
+            e.DragUIOverride.Caption = Pulse.Core.Localization.AppLocalization.Get("Shelf_DragCaption");
             e.DragUIOverride.IsCaptionVisible = true;
             e.DragUIOverride.IsGlyphVisible = true;
 
@@ -92,7 +92,7 @@ public sealed partial class IslandWindow
             }
 
             e.AcceptedOperation = DataPackageOperation.Copy;
-            e.DragUIOverride.Caption = "Rafa Bırak";
+            e.DragUIOverride.Caption = Pulse.Core.Localization.AppLocalization.Get("Shelf_DragCaption");
             e.DragUIOverride.IsCaptionVisible = true;
             _dragLeaveTimer?.Stop();
             _collapseDelayTimer.Stop();

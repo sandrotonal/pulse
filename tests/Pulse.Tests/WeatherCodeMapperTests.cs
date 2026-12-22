@@ -2,8 +2,10 @@ using Pulse.Core.Services.Weather;
 
 namespace Pulse.Tests;
 
+[Collection("Localization")]
 public sealed class WeatherCodeMapperTests
 {
+    public WeatherCodeMapperTests() => Pulse.Core.Localization.AppLocalization.SetLanguage("tr");
     [Theory]
     [InlineData(0, true, "\uE706", "Açık", WeatherIconKind.ClearDay)]
     [InlineData(0, false, "\uE708", "Açık", WeatherIconKind.ClearNight)]
