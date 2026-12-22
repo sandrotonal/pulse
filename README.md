@@ -21,7 +21,7 @@ Media controls, synced lyrics, Pomodoro focus timer, file drop shelf, and system
 <br />
 
 <p id="see-it-in-action">
-  <img src="docs/images/pulse-demo.gif" width="760" alt="Pulse Dynamic Island for Windows demo cycling through Idle strip, Split Island, Media Dashboard, System Controls, Drop Shelf, and Git & GitHub panel" />
+  <img src="docs/images/pulse-demo.webp" width="760" alt="Pulse Dynamic Island for Windows demo cycling through Media Dashboard, Idle strip, Split Island, System Controls, Drop Shelf, and Git & GitHub panel" />
 </p>
 
 [![Latest Release](https://img.shields.io/github/v/release/sandrotonal/pulse?style=flat-square&color=30D158&label=Release)](https://github.com/sandrotonal/pulse/releases/latest)

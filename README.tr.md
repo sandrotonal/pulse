@@ -21,7 +21,7 @@ Medya kontrolleri, senkronize şarkı sözleri, Pomodoro odak sayacı, dosya raf
 <br />
 
 <p id="canli-onizleme">
-  <img src="docs/images/pulse-demo.gif" width="760" alt="Pulse Dynamic Island demo: boşta şerit, Split Island, Medya, Sistem ve Denetim, Dosya Rafı ve Git & GitHub paneli" />
+  <img src="docs/images/pulse-demo.webp" width="760" alt="Pulse Dynamic Island demo: Medya, boşta şerit, Split Island, Sistem ve Denetim, Dosya Rafı ve Git & GitHub paneli" />
 </p>
 
 [![Son Sürüm](https://img.shields.io/github/v/release/sandrotonal/pulse?style=flat-square&color=30D158&label=Sürüm)](https://github.com/sandrotonal/pulse/releases/latest)
