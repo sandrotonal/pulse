@@ -38,10 +38,12 @@ public sealed class DevPullRequestItemViewModel
             : $"{model.Author} · {RouteLabel}";
         HtmlUrl = model.HtmlUrl;
         IsDraft = model.IsDraft;
-        BadgeText = model.IsDraft ? "Taslak" : "Açık";
+        BadgeText = model.IsDraft
+            ? Pulse.Core.Localization.AppLocalization.Get("Dev_PrDraft")
+            : Pulse.Core.Localization.AppLocalization.Get("Dev_PrOpen");
         IsArmedForMerge = isArmedForMerge && !model.IsDraft;
         MergeButtonVisibility = !model.IsDraft ? Visibility.Visible : Visibility.Collapsed;
-        MergeActionLabel = IsArmedForMerge ? "Onayla?" : "Merge";
+        MergeActionLabel = IsArmedForMerge ? Pulse.Core.Localization.AppLocalization.Get("Dev_PrConfirm") : "Merge";
         MergeButtonBackground = IsArmedForMerge
             ? ArmedMergeBgBrush
             : IdleMergeBgBrush;
@@ -49,10 +51,10 @@ public sealed class DevPullRequestItemViewModel
             ? ArmedMergeBorderBrush
             : IdleMergeBorderBrush;
         MergeToolTip = IsArmedForMerge
-            ? $"PR #{model.Number} birleştirmeyi onaylamak için tekrar tıklayın"
+            ? Pulse.Core.Localization.AppLocalization.Format("Dev_PrConfirmTooltipFmt", model.Number)
             : (hasAuthToken
-                ? $"PR #{model.Number} GitHub üzerinden birleştir"
-                : $"PR #{model.Number} merge sayfasını GitHub'da aç");
+                ? Pulse.Core.Localization.AppLocalization.Format("Dev_PrMergeTooltipFmt", model.Number)
+                : Pulse.Core.Localization.AppLocalization.Format("Dev_PrOpenMergePageFmt", model.Number));
     }
 
     private static readonly SolidColorBrush IdleMergeBgBrush =
@@ -159,7 +161,7 @@ public sealed partial class IslandViewModel
 
     public string DevRepoHeaderTitle => CurrentDevRepo?.DisplayName ?? "Git & GitHub";
     public string DevRepoIndexLabel => _devRepos.Count > 1 ? $"{_selectedDevRepoIndex + 1}/{_devRepos.Count}" : string.Empty;
-    public string DevBranchLabel => CurrentGitState?.Branch ?? CurrentDevRepo?.GitHubOwnerRepo ?? "Bağlı repo yok";
+    public string DevBranchLabel => CurrentGitState?.Branch ?? CurrentDevRepo?.GitHubOwnerRepo ?? Pulse.Core.Localization.AppLocalization.Get("Dev_NoLinkedRepo");
     public bool HasCurrentLocalRepo => CurrentDevRepo?.LocalPath is not null;
     public Visibility DevLocalActionsVisibility => HasCurrentLocalRepo ? Visibility.Visible : Visibility.Collapsed;
     public Visibility DevGitHubActionsVisibility => !string.IsNullOrWhiteSpace(ResolveCurrentGitHubSlug()) ? Visibility.Visible : Visibility.Collapsed;
@@ -171,12 +173,14 @@ public sealed partial class IslandViewModel
             if (CurrentGitState is not { } state)
             {
                 return CurrentGitHubSnapshot is { } snap
-                    ? $"{snap.OpenPullRequests.Count} açık PR"
-                    : "GitHub takip";
+                    ? Pulse.Core.Localization.AppLocalization.Format("Dev_OpenPrCountShortFmt", snap.OpenPullRequests.Count)
+                    : Pulse.Core.Localization.AppLocalization.Get("Dev_GitHubTracking");
             }
 
             var parts = new List<string>(3);
-            parts.Add(state.IsClean ? "Temiz" : $"{state.TotalDirtyCount} değişiklik");
+            parts.Add(state.IsClean
+                ? Pulse.Core.Localization.AppLocalization.Get("Dev_Clean")
+                : Pulse.Core.Localization.AppLocalization.Format("Dev_ChangesCountFmt", state.TotalDirtyCount));
             if (state.AheadCount > 0) parts.Add($"↑{state.AheadCount}");
             if (state.BehindCount > 0) parts.Add($"↓{state.BehindCount}");
             return string.Join(" · ", parts);
@@ -189,7 +193,7 @@ public sealed partial class IslandViewModel
         {
             if (CurrentGitState is not { } state)
             {
-                return CurrentGitHubSnapshot?.ErrorMessage ?? "Yerel klasör seçili değil";
+                return CurrentGitHubSnapshot?.ErrorMessage ?? Pulse.Core.Localization.AppLocalization.Get("Dev_NoLocalFolderSelected");
             }
 
             if (string.IsNullOrWhiteSpace(state.LastCommitShortSha))
@@ -215,7 +219,7 @@ public sealed partial class IslandViewModel
         {
             if (CurrentGitState is not { } state)
             {
-                return CurrentGitHubSnapshot?.ErrorMessage ?? "Yerel klasör seçili değil";
+                return CurrentGitHubSnapshot?.ErrorMessage ?? Pulse.Core.Localization.AppLocalization.Get("Dev_NoLocalFolderSelected");
             }
 
             var rel = string.IsNullOrWhiteSpace(state.LastCommitRelativeTime)
@@ -232,8 +236,8 @@ public sealed partial class IslandViewModel
 
     public string DevSyncToolTip =>
         CurrentGitState is { IsClean: true, BehindCount: > 0 }
-            ? "Uzak değişiklikleri fast-forward çek (git pull --ff-only)"
-            : "Uzak dalları ve commit durumunu yenile (git fetch)";
+            ? Pulse.Core.Localization.AppLocalization.Get("Dev_PullTooltip")
+            : Pulse.Core.Localization.AppLocalization.Get("Dev_FetchTooltip");
 
     public Visibility DevCanCreatePrVisibility
     {
@@ -261,8 +265,8 @@ public sealed partial class IslandViewModel
 
     public string DevCreatePrToolTip =>
         CurrentGitState is { Branch: { Length: > 0 } b }
-            ? $"{b} dalından GitHub Pull Request aç (Compare)"
-            : "Pull Request aç";
+            ? Pulse.Core.Localization.AppLocalization.Format("Dev_OpenPrFromBranchFmt", b)
+            : Pulse.Core.Localization.AppLocalization.Get("Dev_OpenPrTooltip");
 
     public string DevCiStatusSummary
     {
@@ -272,22 +276,24 @@ public sealed partial class IslandViewModel
             if (snap is null)
             {
                 return string.IsNullOrWhiteSpace(ResolveCurrentGitHubSlug())
-                    ? "GitHub bağlantısı yok"
-                    : "GitHub verisi bekleniyor…";
+                    ? Pulse.Core.Localization.AppLocalization.Get("Dev_NoGitHubLink")
+                    : Pulse.Core.Localization.AppLocalization.Get("Dev_WaitingGitHubData");
             }
 
             if (snap.ActiveRun is { } active)
             {
-                return $"CI çalışıyor: {active.Name} ({active.Branch})";
+                return Pulse.Core.Localization.AppLocalization.Format("Dev_CiRunningFmt", $"{active.Name} ({active.Branch})");
             }
 
             if (snap.LatestRun is { } latest)
             {
-                var statusWord = latest.IsSuccess ? "Başarılı" : (latest.IsFailure ? "Başarısız" : latest.Conclusion);
+                var statusWord = latest.IsSuccess
+                    ? Pulse.Core.Localization.AppLocalization.Get("Dev_CiSuccess")
+                    : (latest.IsFailure ? Pulse.Core.Localization.AppLocalization.Get("Dev_CiFailure") : latest.Conclusion);
                 return $"{latest.Name}: {statusWord}";
             }
 
-            return snap.ErrorMessage ?? "Workflow çalıştırması yok";
+            return snap.ErrorMessage ?? Pulse.Core.Localization.AppLocalization.Get("Dev_NoWorkflowRuns");
         }
     }
 
@@ -321,7 +327,7 @@ public sealed partial class IslandViewModel
     public bool HasDevPullRequests => DevPullRequests.Count > 0;
     public Visibility DevPullRequestsVisibility => HasDevPullRequests ? Visibility.Visible : Visibility.Collapsed;
     public Visibility DevNoPullRequestsVisibility => !HasDevPullRequests && HasDevRepositories ? Visibility.Visible : Visibility.Collapsed;
-    public string DevPullRequestHeaderLabel => $"Açık PR ({DevPullRequests.Count})";
+    public string DevPullRequestHeaderLabel => Pulse.Core.Localization.AppLocalization.Format("Dev_OpenPrHeaderFmt", DevPullRequests.Count);
 
     public string DevStatusNote
     {
@@ -340,11 +346,11 @@ public sealed partial class IslandViewModel
             if (CurrentGitHubSnapshot is { RateLimitRemaining: { } rem })
             {
                 return rem <= 10
-                    ? $"API limiti düşük ({rem} kaldı)"
-                    : $"Son yenileme: {CurrentGitHubSnapshot.FetchedAtUtc.ToLocalTime():HH:mm}";
+                    ? Pulse.Core.Localization.AppLocalization.Format("Dev_ApiLimitLowFmt", rem)
+                    : Pulse.Core.Localization.AppLocalization.Format("Dev_LastRefreshFmt", CurrentGitHubSnapshot.FetchedAtUtc.ToLocalTime().ToString("HH:mm"));
             }
 
-            return _devRefreshInFlight ? "Yenileniyor…" : string.Empty;
+            return _devRefreshInFlight ? Pulse.Core.Localization.AppLocalization.Get("Dev_Refreshing") : string.Empty;
         }
     }
 
@@ -379,7 +385,7 @@ public sealed partial class IslandViewModel
     }
 
     public string DeveloperSplitToolTip => _activeCiBuildSlugs.Count > 0
-        ? "GitHub Actions çalışıyor"
+        ? Pulse.Core.Localization.AppLocalization.Get("Dev_ActionsRunning")
         : $"Git & GitHub ({DevRepoHeaderTitle})";
 
     private void InitializeDeveloperWorkspace(
@@ -492,7 +498,7 @@ public sealed partial class IslandViewModel
         if (!_gitHubWorkspace.HasAuthToken)
         {
             OpenDeveloperUrl(pr.HtmlUrl);
-            ShowDevFeedback("Merge için PR GitHub'da açıldı (token eklenirse doğrudan merge yapılır)", 4.2);
+            ShowDevFeedback(Pulse.Core.Localization.AppLocalization.Get("Dev_MergeOpenedOnGitHub"), 4.2);
             return;
         }
 
@@ -501,7 +507,7 @@ public sealed partial class IslandViewModel
         {
             _armedMergePrNumber = prNumber;
             _armedMergeExpiresUtc = now.AddSeconds(4.5);
-            ShowDevFeedback($"#{prNumber} birleştirilsin mi? Onay için tekrar Merge'e bas", 4.5);
+            ShowDevFeedback(Pulse.Core.Localization.AppLocalization.Format("Dev_ConfirmMergePromptFmt", prNumber), 4.5);
             NotifyDeveloperPropertiesChanged();
 
             _ = Task.Delay(4600).ContinueWith(_ =>
@@ -566,7 +572,7 @@ public sealed partial class IslandViewModel
 
         if (Services.System.ShelfShellService.CopyTextToClipboard(sha))
         {
-            ShowDevFeedback($"Commit SHA kopyalandı: {sha}", 3.2);
+            ShowDevFeedback(Pulse.Core.Localization.AppLocalization.Format("Dev_ShaCopiedFmt", sha), 3.2);
             NotifyDeveloperPropertiesChanged();
         }
     }
@@ -592,7 +598,7 @@ public sealed partial class IslandViewModel
         }
 
         var shouldPull = CurrentGitState is { IsClean: true, BehindCount: > 0 };
-        ShowDevFeedback(shouldPull ? "Pull yapılıyor…" : "Remote kontrol ediliyor (fetch)…", 4.0);
+        ShowDevFeedback(shouldPull ? Pulse.Core.Localization.AppLocalization.Get("Dev_Pulling") : Pulse.Core.Localization.AppLocalization.Get("Dev_Fetching"), 4.0);
         ApplyOnUi(() => OnPropertyChanged(nameof(DevStatusNote)));
 
         var result = shouldPull
@@ -875,7 +881,7 @@ public sealed partial class IslandViewModel
             ? $"{transition.DisplayName} · {transition.Branch}"
             : $"Yeni Commit · {transition.DisplayName}";
         var subtitle = transition.IsBranchChange
-            ? $"Branch değişti ({transition.ShortSha})"
+            ? Pulse.Core.Localization.AppLocalization.Format("Dev_BranchChangedFmt", transition.ShortSha)
             : $"{transition.ShortSha} — {transition.Subject}";
 
         _eventRouter.Publish(new SystemNotificationEvent(
@@ -1006,7 +1012,7 @@ public sealed partial class IslandViewModel
                 _eventRouter.Publish(new DeveloperActivityEvent(
                     Id: ciEventId,
                     ActivityKind: DeveloperActivityKind.BuildInProgress,
-                    Title: $"CI Çalışıyor · {snapshot.OwnerRepo}",
+                    Title: Pulse.Core.Localization.AppLocalization.Format("Dev_CiNotifyRunningFmt", snapshot.OwnerRepo),
                     Subtitle: $"{activeRun.Name} ({activeRun.Branch})",
                     IconGlyph: "\uE895",
                     BadgeText: "CI…",
@@ -1037,7 +1043,11 @@ public sealed partial class IslandViewModel
                 _eventRouter.Publish(new SystemNotificationEvent(
                     Id: $"dev_ci_done_{run.Id}",
                     Category: EventCategory.Developer,
-                    Title: ok ? $"CI Başarılı · {run.Name}" : (failed ? $"CI Başarısız · {run.Name}" : $"CI Bitti · {run.Name}"),
+                    Title: ok
+                        ? Pulse.Core.Localization.AppLocalization.Format("Dev_CiNotifySuccessFmt", run.Name)
+                        : (failed
+                            ? Pulse.Core.Localization.AppLocalization.Format("Dev_CiNotifyFailureFmt", run.Name)
+                            : Pulse.Core.Localization.AppLocalization.Format("Dev_CiNotifyFinishedFmt", run.Name)),
                     Subtitle: $"{snapshot.OwnerRepo} ({run.Branch})",
                     IconGlyph: ok ? "\uE73E" : (failed ? "\uEA39" : "\uE946"),
                     Priority: failed ? EventPriority.Warning : EventPriority.Informational,
@@ -1056,7 +1066,7 @@ public sealed partial class IslandViewModel
                 _eventRouter.Publish(new SystemNotificationEvent(
                     Id: $"dev_pr_{snapshot.OwnerRepo}_{pr.Number}",
                     Category: EventCategory.Developer,
-                    Title: $"Açık PR #{pr.Number} · {snapshot.OwnerRepo}",
+                    Title: Pulse.Core.Localization.AppLocalization.Format("Dev_PrNotifyOpenFmt", pr.Number, snapshot.OwnerRepo),
                     Subtitle: pr.Title,
                     IconGlyph: "\uE943",
                     Priority: EventPriority.Informational,

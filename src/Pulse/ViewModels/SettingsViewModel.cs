@@ -99,6 +99,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         _gitHubTokenStore = gitHubTokenStore;
         _dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
         _themeIndex = SettingsOptionMapper.ToThemeIndex(_settingsService.Current.Theme);
+        _languageIndex = SettingsOptionMapper.ToLanguageIndex(_settingsService.Current.Language);
         RefreshMonitorOptions(_settingsService.Current.PreferredMonitorDeviceName);
         ApplyLocationCommand = new AsyncCommand(() => ApplyLocationAsync());
         ResetHorizontalOffsetCommand = new RelayCommand(() => HorizontalOffset = 0);
@@ -261,7 +262,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         get
         {
             var val = (int)Math.Round(HorizontalOffset);
-            return val == 0 ? "Orta (0 px)" : (val > 0 ? $"+{val} px" : $"{val} px");
+            return val == 0 ? Pulse.Core.Localization.AppLocalization.Get("Settings_CenterOffset") : (val > 0 ? $"+{val} px" : $"{val} px");
         }
     }
     public ICommand ResetHorizontalOffsetCommand { get; }
@@ -305,7 +306,29 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    public string DeveloperPollIntervalLabel => $"{(int)Math.Round(DeveloperPollIntervalSeconds)} sn";
+    private int _languageIndex;
+
+    public int LanguageIndex
+    {
+        get => _languageIndex;
+        set
+        {
+            if (SetProperty(ref _languageIndex, value))
+            {
+                var lang = SettingsOptionMapper.FromLanguageIndex(value);
+                Pulse.Core.Localization.AppLocalization.SetLanguage(lang);
+                RefreshMonitorOptions(_preferredMonitorDeviceName);
+                RefreshGitHubTokenStatus();
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HorizontalOffsetLabel)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DeveloperPollIntervalLabel)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FocusDefaultMinutesLabel)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FocusBreakMinutesLabel)));
+                Save();
+            }
+        }
+    }
+
+    public string DeveloperPollIntervalLabel => Pulse.Core.Localization.AppLocalization.Format("Island_SecondsShortFmt", (int)Math.Round(DeveloperPollIntervalSeconds));
     public bool NotifyOnGitCommits { get => _notifyOnGitCommits; set { if (SetProperty(ref _notifyOnGitCommits, value)) Save(); } }
     public bool NotifyOnGitHubActions { get => _notifyOnGitHubActions; set { if (SetProperty(ref _notifyOnGitHubActions, value)) Save(); } }
     public bool NotifyOnPullRequests { get => _notifyOnPullRequests; set { if (SetProperty(ref _notifyOnPullRequests, value)) Save(); } }
@@ -338,25 +361,25 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
 
         if (!LocalGitWatcherService.TryResolveGitRoot(folderPath, out var rootPath, out _))
         {
-            DeveloperRepoStatusMessage = "Seçilen klasör geçerli bir Git deposu (.git) içermiyor.";
+            DeveloperRepoStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrNotGitRepo");
             return;
         }
 
         if (DeveloperLocalRepositories.Any(p => string.Equals(p, rootPath, StringComparison.OrdinalIgnoreCase)))
         {
-            DeveloperRepoStatusMessage = "Bu Git klasörü zaten listede.";
+            DeveloperRepoStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrLocalRepoExists");
             return;
         }
 
         if (DeveloperLocalRepositories.Count >= 12)
         {
-            DeveloperRepoStatusMessage = "En fazla 12 yerel repo eklenebilir.";
+            DeveloperRepoStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrMaxLocalRepos");
             return;
         }
 
         DeveloperLocalRepositories.Add(rootPath);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasDeveloperLocalRepositoriesVisibility)));
-        DeveloperRepoStatusMessage = $"Eklendi: {Path.GetFileName(rootPath)}";
+        DeveloperRepoStatusMessage = Pulse.Core.Localization.AppLocalization.Format("Settings_AddedFmt", Path.GetFileName(rootPath));
         Save();
     }
 
@@ -381,27 +404,27 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         var slug = GitStatusParser.NormalizeGitHubSlug(NewGitHubRepoSlug);
         if (string.IsNullOrEmpty(slug))
         {
-            DeveloperRepoStatusMessage = "Geçerli biçim girin: sahibi/repo veya GitHub URL'si.";
+            DeveloperRepoStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrInvalidGitHubFormat");
             return;
         }
 
         if (DeveloperGitHubRepositories.Any(r => string.Equals(r, slug, StringComparison.OrdinalIgnoreCase)))
         {
-            DeveloperRepoStatusMessage = $"{slug} zaten listede.";
+            DeveloperRepoStatusMessage = Pulse.Core.Localization.AppLocalization.Format("Settings_ErrGitHubRepoExistsFmt", slug);
             NewGitHubRepoSlug = string.Empty;
             return;
         }
 
         if (DeveloperGitHubRepositories.Count >= 12)
         {
-            DeveloperRepoStatusMessage = "En fazla 12 GitHub reposu eklenebilir.";
+            DeveloperRepoStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrMaxGitHubRepos");
             return;
         }
 
         DeveloperGitHubRepositories.Add(slug);
         NewGitHubRepoSlug = string.Empty;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasDeveloperGitHubRepositoriesVisibility)));
-        DeveloperRepoStatusMessage = $"GitHub eklendi: {slug}";
+        DeveloperRepoStatusMessage = Pulse.Core.Localization.AppLocalization.Format("Settings_GitHubAddedFmt", slug);
         Save();
     }
 
@@ -425,18 +448,18 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
     {
         if (_gitHubTokenStore is null)
         {
-            GitHubTokenStatusMessage = "Credential Manager servisi kullanılamıyor.";
+            GitHubTokenStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrCredManagerUnavailable");
             return;
         }
 
         if (_gitHubTokenStore.SaveToken(token))
         {
             RefreshGitHubTokenStatus();
-            StatusMessage = "GitHub token güvenle kaydedildi.";
+            StatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_TokenSaved");
         }
         else
         {
-            GitHubTokenStatusMessage = "Token Windows Credential Manager'a kaydedilemedi.";
+            GitHubTokenStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrTokenSaveFailed");
         }
     }
 
@@ -444,14 +467,14 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
     {
         _gitHubTokenStore?.ClearToken();
         RefreshGitHubTokenStatus();
-        StatusMessage = "GitHub token silindi.";
+        StatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_TokenDeleted");
     }
 
     private void RefreshGitHubTokenStatus()
     {
         GitHubTokenStatusMessage = _gitHubTokenStore?.HasToken() == true
-            ? "Token Windows Credential Manager'da şifreli saklanıyor."
-            : "Token kayıtlı değil (yalnızca herkese açık repolar okunur).";
+            ? Pulse.Core.Localization.AppLocalization.Get("Settings_TokenStoredEncrypted")
+            : Pulse.Core.Localization.AppLocalization.Get("Settings_TokenNotStored");
     }
     public double IslandScale
     {
@@ -513,7 +536,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             }
         }
     }
-    public string FocusDefaultMinutesLabel => $"{(int)Math.Round(FocusDefaultMinutes)} dk";
+    public string FocusDefaultMinutesLabel => Pulse.Core.Localization.AppLocalization.Format("Island_MinutesShortFmt", (int)Math.Round(FocusDefaultMinutes));
     public double FocusBreakMinutes
     {
         get => _focusBreakMinutes;
@@ -526,7 +549,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             }
         }
     }
-    public string FocusBreakMinutesLabel => $"{(int)Math.Round(FocusBreakMinutes)} dk";
+    public string FocusBreakMinutesLabel => Pulse.Core.Localization.AppLocalization.Format("Island_MinutesShortFmt", (int)Math.Round(FocusBreakMinutes));
     public double FocusCustomMinutes
     {
         get => _focusCustomMinutes;
@@ -587,12 +610,12 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             if (value == 1)
             {
                 LocationStatusMessage = string.IsNullOrWhiteSpace(LocationCityDraft)
-                    ? "Şehir adı girin."
-                    : "Şehri doğrulayın.";
+                    ? Pulse.Core.Localization.AppLocalization.Get("Settings_LocEnterCity")
+                    : Pulse.Core.Localization.AppLocalization.Get("Settings_LocVerifyCity");
             }
             else
             {
-                LocationStatusMessage = "Konum otomatik olarak algılanacak.";
+                LocationStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_LocAuto");
             }
 
             Save();
@@ -618,7 +641,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
                 IsManualLocation &&
                 !string.Equals(value?.Trim(), IdleLocationCity, StringComparison.Ordinal))
             {
-                LocationStatusMessage = "Şehri doğrulayın.";
+                LocationStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_LocVerifyCity");
             }
         }
     }
@@ -635,10 +658,10 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
     }
 
     public bool IsLocationError =>
-        _locationStatusMessage.Contains("bulunamadı", StringComparison.OrdinalIgnoreCase) ||
-        _locationStatusMessage.Contains("alınamadı", StringComparison.OrdinalIgnoreCase) ||
-        _locationStatusMessage.Contains("kullanılamıyor", StringComparison.OrdinalIgnoreCase) ||
-        _locationStatusMessage.Contains("girin", StringComparison.OrdinalIgnoreCase);
+        string.Equals(_locationStatusMessage, Pulse.Core.Localization.AppLocalization.Get("Settings_LocEnterCity"), StringComparison.Ordinal) ||
+        string.Equals(_locationStatusMessage, Pulse.Core.Localization.AppLocalization.Get("Settings_LocServiceUnavailable"), StringComparison.Ordinal) ||
+        string.Equals(_locationStatusMessage, Pulse.Core.Localization.AppLocalization.Get("Settings_LocFailed"), StringComparison.Ordinal) ||
+        string.Equals(_locationStatusMessage, Pulse.Core.Localization.AppLocalization.Get("Settings_LocNotFound"), StringComparison.Ordinal);
 
     public ICommand ApplyLocationCommand { get; }
 
@@ -655,9 +678,11 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
     }
 
     public bool IsStatusError =>
-        _statusMessage.Contains("hata", StringComparison.OrdinalIgnoreCase) ||
-        _statusMessage.Contains("değiştirilemedi", StringComparison.OrdinalIgnoreCase) ||
-        _statusMessage.Contains("güncellenemedi", StringComparison.OrdinalIgnoreCase);
+        string.Equals(_statusMessage, Pulse.Core.Localization.AppLocalization.Get("Settings_ErrStartupWindows"), StringComparison.Ordinal) ||
+        string.Equals(_statusMessage, Pulse.Core.Localization.AppLocalization.Get("Settings_ErrStartupUpdate"), StringComparison.Ordinal) ||
+        string.Equals(_statusMessage, Pulse.Core.Localization.AppLocalization.Get("Settings_ResetWithStartupWarn"), StringComparison.Ordinal) ||
+        _statusMessage.StartsWith(Pulse.Core.Localization.AppLocalization.Format("Settings_SaveErrorFmt", string.Empty), StringComparison.Ordinal) ||
+        _statusMessage.StartsWith(Pulse.Core.Localization.AppLocalization.Format("Settings_ResetSaveErrorFmt", string.Empty), StringComparison.Ordinal);
 
     public async Task InitializeAsync()
     {
@@ -759,6 +784,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         ArtworkTintStrength = settings.ArtworkTintStrength;
         MotionSpeed = settings.MotionSpeed;
         ThemeIndex = SettingsOptionMapper.ToThemeIndex(settings.Theme);
+        LanguageIndex = SettingsOptionMapper.ToLanguageIndex(settings.Language);
         AnimationIndex = SettingsOptionMapper.ToAnimationIndex(settings.AnimationIntensity);
         RefreshMonitorOptions(settings.PreferredMonitorDeviceName);
         TopOffset = settings.TopOffset;
@@ -780,9 +806,9 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         LocationCityDraft = settings.IdleLocationCity;
         LocationStatusMessage = settings.IdleLocationSource == "Manual"
             ? (string.IsNullOrWhiteSpace(settings.IdleLocationCity)
-                ? "Şehir adı girin."
-                : $"Konum: {settings.IdleLocationCity}")
-            : "Konum otomatik olarak algılanacak.";
+                ? Pulse.Core.Localization.AppLocalization.Get("Settings_LocEnterCity")
+                : Pulse.Core.Localization.AppLocalization.Format("Settings_LocSelectedFmt", settings.IdleLocationCity))
+            : Pulse.Core.Localization.AppLocalization.Get("Settings_LocAuto");
         StartWithWindows = settings.StartWithWindows;
         EnableDeveloperWorkspace = settings.EnableDeveloperWorkspace;
         DeveloperPollIntervalSeconds = settings.DeveloperPollIntervalSeconds;
@@ -848,18 +874,18 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
     {
         if (_locationService is null)
         {
-            LocationStatusMessage = "Konum servisi kullanılamıyor.";
+            LocationStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_LocServiceUnavailable");
             return false;
         }
 
         var city = LocationCityDraft.Trim();
         if (city.Length == 0)
         {
-            LocationStatusMessage = "Şehir adı girin.";
+            LocationStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_LocEnterCity");
             return false;
         }
 
-        LocationStatusMessage = "Şehir aranıyor…";
+        LocationStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_LocSearching");
         GeoLocation? location;
         try
         {
@@ -867,13 +893,13 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         }
         catch
         {
-            LocationStatusMessage = "Konum alınamadı.";
+            LocationStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_LocFailed");
             return false;
         }
 
         if (location is null)
         {
-            LocationStatusMessage = "Şehir bulunamadı.";
+            LocationStatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_LocNotFound");
             return false;
         }
 
@@ -891,7 +917,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             _loading = false;
         }
 
-        LocationStatusMessage = $"Konum: {location.City}";
+        LocationStatusMessage = Pulse.Core.Localization.AppLocalization.Format("Settings_LocSelectedFmt", location.City);
         await SaveAsyncImmediate(BuildSettings());
         return true;
     }
@@ -906,8 +932,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             {
                 await SaveAsyncImmediate(_settingsService.Current with { StartWithWindows = enabled });
                 StatusMessage = _settingsService.LastSaveError is null
-                    ? (enabled ? "Windows başlangıcı açıldı." : "Windows başlangıcı kapatıldı.")
-                    : $"Kayıt hatası: {_settingsService.LastSaveError}";
+                    ? (enabled ? Pulse.Core.Localization.AppLocalization.Get("Settings_StartupEnabled") : Pulse.Core.Localization.AppLocalization.Get("Settings_StartupDisabled"))
+                    : Pulse.Core.Localization.AppLocalization.Format("Settings_SaveErrorFmt", _settingsService.LastSaveError ?? string.Empty);
             }
             else
             {
@@ -922,13 +948,13 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
                 }
 
                 await SaveAsyncImmediate(_settingsService.Current with { StartWithWindows = actual });
-                StatusMessage = "Başlangıç ayarı Windows tarafından değiştirilemedi.";
+                StatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrStartupWindows");
             }
         }
         catch (Exception ex)
         {
             CrashLogger.Write("SettingsViewModel.ApplyStartupAsync", ex);
-            StatusMessage = "Başlangıç ayarı güncellenemedi.";
+            StatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ErrStartupUpdate");
         }
     }
 
@@ -957,15 +983,15 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         await SaveAsyncImmediate(BuildSettings());
         if (_settingsService.LastSaveError is not null)
         {
-            StatusMessage = $"Kayıt hatası: {_settingsService.LastSaveError}";
+            StatusMessage = Pulse.Core.Localization.AppLocalization.Format("Settings_SaveErrorFmt", _settingsService.LastSaveError ?? string.Empty);
         }
         else if (!locationApplied)
         {
-            StatusMessage = $"Diğer ayarlar kaydedildi ({LocationStatusMessage})";
+            StatusMessage = Pulse.Core.Localization.AppLocalization.Format("Settings_SavedWithStartupWarnFmt", LocationStatusMessage);
         }
         else
         {
-            StatusMessage = "Ayarlar kaydedildi.";
+            StatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_Saved");
         }
     }
 
@@ -1010,15 +1036,15 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
                 }
 
                 await SaveAsyncImmediate(BuildSettings());
-                StatusMessage = "Ayarlar sıfırlandı; başlangıç ayarı değiştirilemedi.";
+                StatusMessage = Pulse.Core.Localization.AppLocalization.Get("Settings_ResetWithStartupWarn");
                 return;
             }
         }
 
         await SaveAsyncImmediate(BuildSettings());
         StatusMessage = _settingsService.LastSaveError is null
-            ? "Varsayılan ayarlar geri yüklendi."
-            : $"Sıfırlama kayıt hatası: {_settingsService.LastSaveError}";
+            ? Pulse.Core.Localization.AppLocalization.Get("Settings_DefaultsRestored")
+            : Pulse.Core.Localization.AppLocalization.Format("Settings_ResetSaveErrorFmt", _settingsService.LastSaveError ?? string.Empty);
     }
 
     private readonly object _saveLock = new();
@@ -1098,7 +1124,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
                 {
                     StatusMessage = _settingsService.LastSaveError is null
                         ? "Otomatik kaydedildi."
-                        : $"Kayıt hatası: {_settingsService.LastSaveError}";
+                        : Pulse.Core.Localization.AppLocalization.Format("Settings_SaveErrorFmt", _settingsService.LastSaveError ?? string.Empty);
                 }
             }
             else
@@ -1166,6 +1192,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             ArtworkTintStrength = (int)Math.Round(ArtworkTintStrength),
             MotionSpeed = (int)Math.Round(MotionSpeed),
             Theme = SettingsOptionMapper.FromThemeIndex(ThemeIndex),
+            Language = SettingsOptionMapper.FromLanguageIndex(LanguageIndex),
             AnimationIntensity = SettingsOptionMapper.FromAnimationIndex(AnimationIndex),
             PreferredMonitorDeviceName = _preferredMonitorDeviceName,
             TopOffset = (int)Math.Round(TopOffset),

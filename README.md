@@ -2,12 +2,14 @@
 
 # Pulse
 
+**Language:** English | [Türkçe](README.tr.md)
+
 **A Fluid, Apple iOS Dynamic Island & Media Dashboard for Windows 11**
 
 [![NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
 [![WinUI 3](https://img.shields.io/badge/WinUI-3.0-0078D4?style=for-the-badge&logo=windows11)](https://learn.microsoft.com/en-us/windows/apps/winui/winui3/)
 [![Windows App SDK](https://img.shields.io/badge/WindowsAppSDK-2.5.1-0078D4?style=for-the-badge)](https://github.com/microsoft/windowsappsdk)
-[![Tests](https://img.shields.io/badge/Tests-423%20Passing-30D158?style=for-the-badge)](tests/Pulse.Tests)
+[![Tests](https://img.shields.io/badge/Tests-439%20Passing-30D158?style=for-the-badge)](tests/Pulse.Tests)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
 *Pulse brings a sleek, GPU-animated Liquid Glass Dynamic Island experience to Windows 11 — combining native system media control, synced lyrics, adaptive album-art frost, a monochrome Pomodoro focus timer with Focus Auto-DND, a matching system control panel with one-tap Global Mic Mute, a NotchDrop-style cross-app Drop Shelf (with Screenshot-to-Shelf, Pinning, Quick Note, Quick Look, and offline Windows OCR), an opt-in **Git & GitHub Control Deck** (live branch/commit telemetry, Actions CI, Fetch/Pull, `+ PR Aç`, and 2-step PR Merge), real-time OS notifications, and a smart idle strip for time, date and weather.*
@@ -79,7 +81,8 @@
 - **Single-Instance Guard & Tray Integration**: Re-launching Pulse brings up the existing instance, `--settings` routes directly to a single Settings window, global hotkeys (`Win+Alt+I`, `Win+Shift+F`), unstealable topmost `WM_WINDOWPOSCHANGING` handling, Windows Startup registry management, and full Reduced Motion compliance.
 - **Developer Workspace (Git & GitHub Control Deck)**: Opt-in 5th island panel with zero-CPU `.git` metadata monitoring (`FileSystemWatcher` + bounded `git --no-optional-locks` queries) and ETag-cached GitHub REST API integration (`GitHubWorkspaceService`). Displays live branch, working-tree delta & `↑/↓` divergence, click-to-copy commit SHA, GitHub Actions CI status, safe `Fetch` / `Pull (ff-only)` sync, `+ PR Aç` compare launcher, open Pull Requests with 2-step `Merge → Onayla?` confirmation, Windows Credential Manager encrypted PAT storage, and Terminal / VS Code / Explorer quick actions.
 - **Coordinated Z-Order & Zero-Jitter Settings Sync**: Diff-based settings propagation eliminates unnecessary frost re-captures and layout resets when editing settings; Settings window remains reliably above the island (`SetCompanionAboveWindow`), with occlusion-aware pointer checks (`WindowFromPoint` + `GetAncestor`) preventing unintended hover/collapse loops.
-- **Unit Tested Architecture**: Clean MVVM separation with platform-decoupled core state, animation layout, Liquid Glass math, developer Git/GitHub parsers, and weather services (**423 automated xUnit tests**).
+- **Live Multi-Language Support (English & Turkish)**: Automatic OS language detection (`Auto` uses Turkish on `tr-*` Windows and English everywhere else) plus instant runtime switching across the Island, Settings window, Tray menu, notifications, and date/weather formatting without restarting.
+- **Unit Tested Architecture**: Clean MVVM separation with platform-decoupled core state, animation layout, Liquid Glass math, localization key-parity checks, developer Git/GitHub parsers, and weather services (**439 automated xUnit tests**).
 
 ---
 
@@ -149,7 +152,7 @@ cd pulse
 # Build the solution (Release)
 dotnet build Pulse.sln -c Release
 
-# Run automated unit tests (396 tests)
+# Run automated unit tests (439 tests)
 dotnet test tests\Pulse.Tests\Pulse.Tests.csproj -c Release --no-build
 
 # Run the app in development
@@ -204,7 +207,7 @@ pulse/
 │       ├── Views/                  # Island & Settings windows
 │       └── Assets/                 # App icons and graphics
 ├── tests/
-│   └── Pulse.Tests/                # xUnit Automated Tests (423 tests)
+│   └── Pulse.Tests/                # xUnit Automated Tests (439 tests)
 ├── docs/
 │   └── images/                     # Live WinUI 3 application screenshots
 ├── Pulse.sln                       # Visual Studio / .NET Solution

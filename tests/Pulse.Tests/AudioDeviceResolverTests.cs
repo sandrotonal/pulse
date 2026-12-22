@@ -2,8 +2,10 @@ using Pulse.Core.Services;
 
 namespace Pulse.Tests;
 
+[Collection("Localization")]
 public sealed class AudioDeviceResolverTests
 {
+    public AudioDeviceResolverTests() => Pulse.Core.Localization.AppLocalization.SetLanguage("tr");
     [Theory]
     [InlineData("AirPods Pro", "\uE7F6")]
     [InlineData("Sony WH-1000XM4 Headset", "\uE7F6")]

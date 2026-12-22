@@ -472,12 +472,14 @@ public sealed partial class IslandWindow
 
         if (StartFocusContextItem is not null)
         {
-            StartFocusContextItem.Text = $"Başlat ({_viewModel.FocusDefaultMinutes} Dk)";
+            StartFocusContextItem.Text = Pulse.Core.Localization.AppLocalization.Format("Island_StartFocusMenuFmt", _viewModel.FocusDefaultMinutes);
         }
 
         if (MicMuteContextItem is not null)
         {
-            MicMuteContextItem.Text = _viewModel.IsMicMuted ? "Mikrofonu Aç" : "Mikrofonu Sessize Al";
+            MicMuteContextItem.Text = _viewModel.IsMicMuted
+                ? Pulse.Core.Localization.AppLocalization.Get("Island_MicUnmuteMenu")
+                : Pulse.Core.Localization.AppLocalization.Get("Island_MicMuteMenu");
         }
 
         var showDeveloperMenus = (GetKeyState(VkShift) & 0x8000) != 0;

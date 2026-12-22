@@ -213,18 +213,18 @@ public sealed class TrayService : IDisposable
         try
         {
             var toggleHideText = _hotkeysEnabled
-                ? "Dynamic Island'ı Gizle / Göster\tWin+Alt+I"
-                : "Dynamic Island'ı Gizle / Göster";
-            AppendMenu(menu, MfString, 1, "Dynamic Island'ı Genişlet / Daralt");
+                ? Pulse.Core.Localization.AppLocalization.Get("Tray_ToggleShowHideHotkey")
+                : Pulse.Core.Localization.AppLocalization.Get("Tray_ToggleShowHide");
+            AppendMenu(menu, MfString, 1, Pulse.Core.Localization.AppLocalization.Get("Tray_ToggleExpand"));
             AppendMenu(menu, MfString, 7, toggleHideText);
-            AppendMenu(menu, MfString, 2, "Ayarlar");
+            AppendMenu(menu, MfString, 2, Pulse.Core.Localization.AppLocalization.Get("Tray_Settings"));
             AppendMenu(menu, MfSeparator, 0, null);
-            AppendMenu(menu, MfString | (_startupEnabled ? MfChecked : 0), 3, "Windows ile başlat");
-            AppendMenu(menu, MfString | (_notificationsPaused ? MfChecked : 0), 4, "Parça değişimlerini duraklat");
-            AppendMenu(menu, MfString | (_doNotDisturb ? MfChecked : 0), 8, "Rahatsız Etmeyin");
+            AppendMenu(menu, MfString | (_startupEnabled ? MfChecked : 0), 3, Pulse.Core.Localization.AppLocalization.Get("Tray_StartWithWindows"));
+            AppendMenu(menu, MfString | (_notificationsPaused ? MfChecked : 0), 4, Pulse.Core.Localization.AppLocalization.Get("Tray_PauseNotifications"));
+            AppendMenu(menu, MfString | (_doNotDisturb ? MfChecked : 0), 8, Pulse.Core.Localization.AppLocalization.Get("Tray_Dnd"));
             AppendMenu(menu, MfSeparator, 0, null);
-            AppendMenu(menu, MfString, 5, "Hakkında");
-            AppendMenu(menu, MfString, 6, "Çıkış");
+            AppendMenu(menu, MfString, 5, Pulse.Core.Localization.AppLocalization.Get("Tray_About"));
+            AppendMenu(menu, MfString, 6, Pulse.Core.Localization.AppLocalization.Get("Tray_Exit"));
 
             if (GetCursorPos(out var cursor))
             {
@@ -268,7 +268,7 @@ public sealed class TrayService : IDisposable
         Flags = NifMessage | NifIcon | NifTip | NifGuid,
         CallbackMessage = TrayCallbackMessage,
         IconHandle = _iconHandle,
-        Tip = "Pulse — Windows medya denetimi",
+        Tip = Pulse.Core.Localization.AppLocalization.Get("Tray_Tip"),
         Guid = IconGuid
     };
 

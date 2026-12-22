@@ -1220,11 +1220,13 @@ public sealed partial class IslandWindow : Window
         }
         else if (e.PropertyName == nameof(MediaViewModel.FocusDefaultMinutes) && StartFocusContextItem is not null)
         {
-            StartFocusContextItem.Text = $"Başlat ({_viewModel.FocusDefaultMinutes} Dk)";
+            StartFocusContextItem.Text = Pulse.Core.Localization.AppLocalization.Format("Island_StartFocusMenuFmt", _viewModel.FocusDefaultMinutes);
         }
         else if (e.PropertyName == nameof(IslandViewModel.IsMicMuted) && MicMuteContextItem is not null)
         {
-            MicMuteContextItem.Text = _viewModel.IsMicMuted ? "Mikrofonu Aç" : "Mikrofonu Sessize Al";
+            MicMuteContextItem.Text = _viewModel.IsMicMuted
+                ? Pulse.Core.Localization.AppLocalization.Get("Island_MicUnmuteMenu")
+                : Pulse.Core.Localization.AppLocalization.Get("Island_MicMuteMenu");
         }
         else if (e.PropertyName == nameof(MediaViewModel.AutoCollapseDelayMs) && _collapseDelayTimer.IsRunning)
         {

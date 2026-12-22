@@ -55,8 +55,10 @@ public sealed class ShelfItemViewModel : INotifyPropertyChanged
     public bool IsPinned => _model.IsPinned;
     public Visibility PinVisibility => _model.IsPinned ? Visibility.Visible : Visibility.Collapsed;
     public double PinButtonOpacity => _model.IsPinned ? 1.0 : 0.0;
-    public string PinMenuLabel => _model.IsPinned ? "Sabitlemeyi Kaldır" : "Rafa Sabitle";
-    public string PinToolTip => _model.IsPinned ? "Sabitlemeyi Kaldır" : "Rafa Sabitle";
+    public string PinMenuLabel => _model.IsPinned
+        ? Pulse.Core.Localization.AppLocalization.Get("Shelf_Unpin")
+        : Pulse.Core.Localization.AppLocalization.Get("Shelf_Pin");
+    public string PinToolTip => PinMenuLabel;
     public string PinGlyph => _model.IsPinned ? "\uE840" : "\uE718";
 
     public SolidColorBrush PinBadgeBackgroundBrush => _isLightTheme ? LightPinBackground : DarkPinBackground;
@@ -70,7 +72,7 @@ public sealed class ShelfItemViewModel : INotifyPropertyChanged
     public bool IsImage => _model.Kind == ShelfItemKind.Image;
     public Visibility ImageActionsVisibility => IsImage ? Visibility.Visible : Visibility.Collapsed;
     public string SubtitleLabel => _model.Kind == ShelfItemKind.Folder
-        ? "Klasör"
+        ? Pulse.Core.Localization.AppLocalization.Get("Shelf_SizeFolder")
         : string.IsNullOrWhiteSpace(_model.ExtensionBadge)
             ? _model.SizeLabel
             : $"{_model.ExtensionBadge} · {_model.SizeLabel}";
@@ -97,6 +99,15 @@ public sealed class ShelfItemViewModel : INotifyPropertyChanged
         {
             NotifyPinPropertiesChanged();
         }
+    }
+
+    public void RefreshLocalization()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PinMenuLabel)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PinToolTip)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SizeLabel)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SubtitleLabel)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TooltipText)));
     }
 
     public void RefreshTheme(bool isLightTheme)

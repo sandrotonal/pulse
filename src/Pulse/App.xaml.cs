@@ -424,6 +424,8 @@ public partial class App : Application
                 return;
             }
 
+            Pulse.Core.Localization.AppLocalization.SetLanguage(_settingsService.Current.Language);
+
             AppDomain.CurrentDomain.ProcessExit += (_, _) =>
             {
                 if (Environment.ExitCode != 0)
@@ -912,6 +914,7 @@ public partial class App : Application
 
     private void OnSettingsChanged(object? sender, Pulse.Core.Models.AppSettings settings)
     {
+        Pulse.Core.Localization.AppLocalization.SetLanguage(settings.Language);
         _trayService?.SetNotificationsPaused(settings.NotificationsPaused);
         _trayService?.SetDoNotDisturb(settings.DoNotDisturb);
         _trayService?.SetHotkeysEnabled(settings.EnableGlobalHotkeys);
@@ -930,8 +933,8 @@ public partial class App : Application
             var dialog = new ContentDialog
             {
                 Title = "Pulse",
-                Content = "Windows için yerel medya denetimi. Medya oturumları cihazında işlenir.\nSürüm 1.0.0",
-                CloseButtonText = "Kapat",
+                Content = Pulse.Core.Localization.AppLocalization.Get("About_Content"),
+                CloseButtonText = Pulse.Core.Localization.AppLocalization.Get("Island_Close"),
                 XamlRoot = _islandWindow.IslandXamlRoot,
                 RequestedTheme = _islandWindow.IslandRequestedTheme
             };

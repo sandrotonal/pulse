@@ -114,6 +114,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         if (_settingsService is not null)
         {
             _settingsService.SettingsChanged += OnIdleSettingsChanged;
+            Pulse.Core.Localization.AppLocalization.LanguageChanged += OnAppLanguageChanged;
 
             _idleClockTimer = dispatcherQueue.CreateTimer();
             _idleClockTimer.IsRepeating = false;
@@ -240,7 +241,9 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
                 var copied = await ShelfShellService.CopyPathsToClipboardAsync(paths);
                 if (copied)
                 {
-                    ShowShelfStatus(paths.Count == 1 ? "Panoya kopyalandı" : $"{paths.Count} öğe kopyalandı");
+                    ShowShelfStatus(paths.Count == 1
+                        ? Pulse.Core.Localization.AppLocalization.Get("Shelf_CopiedToClipboard")
+                        : Pulse.Core.Localization.AppLocalization.Format("Shelf_ItemsCopiedFmt", paths.Count));
                 }
             }
             catch (Exception ex)
@@ -257,24 +260,24 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
             }
 
             _isShelfZipping = true;
-            ShowShelfStatus("ZIP hazırlanıyor...");
+            ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Get("Shelf_ZipPreparing"));
             try
             {
                 var zip = await _dropShelf.CreateZipArchiveAsync();
                 if (zip is not null)
                 {
                     _ = await ShelfShellService.CopyPathsToClipboardAsync([zip.FilePath]);
-                    ShowShelfStatus("ZIP hazır ve kopyalandı");
+                    ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Get("Shelf_ZipReady"));
                 }
                 else
                 {
-                    ShowShelfStatus("ZIP oluşturulamadı");
+                    ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Get("Shelf_ZipFailed"));
                 }
             }
             catch (Exception ex)
             {
                 CrashLogger.Write("IslandViewModel.ZipShelfCommand", ex);
-                ShowShelfStatus("ZIP hatası");
+                ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Get("Shelf_ZipError"));
             }
             finally
             {
@@ -304,8 +307,8 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
             {
                 var added = await ShelfShellService.PasteFromClipboardAsync(_dropShelf);
                 ShowShelfStatus(added > 0
-                    ? (added == 1 ? "Panodan eklendi" : $"{added} öğe eklendi")
-                    : "Panoda eklenecek öğe yok");
+                    ? (added == 1 ? Pulse.Core.Localization.AppLocalization.Get("Shelf_AddedFromClipboard") : Pulse.Core.Localization.AppLocalization.Format("Shelf_ItemsAddedFmt", added))
+                    : Pulse.Core.Localization.AppLocalization.Get("Shelf_ClipboardEmpty"));
             }
             catch (Exception ex)
             {
@@ -444,9 +447,9 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
 
     public string ExpandedHeaderTitle => _selectedPageIndex switch
     {
-        1 => "Odak Sayacı",
-        2 => "Sistem & Denetim",
-        3 => HasShelfItems ? $"Raf ({ShelfCount})" : "Raf",
+        1 => Pulse.Core.Localization.AppLocalization.Get("Island_PageFocus"),
+        2 => Pulse.Core.Localization.AppLocalization.Get("Island_PageSystem"),
+        3 => HasShelfItems ? Pulse.Core.Localization.AppLocalization.Format("Island_PageShelfCountFmt", ShelfCount) : Pulse.Core.Localization.AppLocalization.Get("Island_PageShelf"),
         4 => string.IsNullOrWhiteSpace(DevRepoHeaderTitle) ? "Git & GitHub" : DevRepoHeaderTitle,
         _ => AppDisplayName
     };
@@ -484,8 +487,8 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
     public Visibility ShelfDragOverlayVisibility => _isDragHovering ? Visibility.Visible : Visibility.Collapsed;
 
     public string ShelfDropPromptText => _isDragHovering
-        ? "Bırak — Rafa Ekle"
-        : "Dosya, görsel veya metin sürükleyip bırak";
+        ? Pulse.Core.Localization.AppLocalization.Get("Shelf_DropToAdd")
+        : Pulse.Core.Localization.AppLocalization.Get("Shelf_DropHint");
 
     public string ShelfTotalSummary
     {
@@ -502,7 +505,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
                 totalBytes += item.Model.FileSizeBytes;
             }
 
-            var countLabel = $"{ShelfItems.Count} öğe";
+            var countLabel = Pulse.Core.Localization.AppLocalization.Format("Shelf_ItemCountFmt", ShelfItems.Count);
             return totalBytes > 0 ? $"{countLabel} · {ShelfItem.FormatByteSize(totalBytes)}" : countLabel;
         }
     }
@@ -538,7 +541,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
 
         if (added > 0)
         {
-            ShowShelfStatus($"{added} öğe eklendi");
+            ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Format("Shelf_ItemsAddedFmt", added));
         }
     }
 
@@ -786,7 +789,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         if (_dropShelf.TogglePin(itemId))
         {
             var pinned = _dropShelf.Items.FirstOrDefault(i => i.Id == itemId)?.IsPinned ?? false;
-            ShowShelfStatus(pinned ? "Rafa sabitlendi" : "Sabitleme kaldırıldı");
+            ShowShelfStatus(pinned ? Pulse.Core.Localization.AppLocalization.Get("Shelf_Pinned") : Pulse.Core.Localization.AppLocalization.Get("Shelf_Unpinned"));
         }
     }
 
@@ -807,13 +810,13 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
 
             if (string.IsNullOrWhiteSpace(extracted))
             {
-                ShowShelfStatus("Okunabilir metin bulunamadı");
+                ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Get("Shelf_OcrNoText"));
                 return false;
             }
 
             if (ShelfShellService.CopyTextToClipboard(extracted))
             {
-                ShowShelfStatus("Görseldeki metin kopyalandı");
+                ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Get("Shelf_OcrCopied"));
                 return true;
             }
 
@@ -822,7 +825,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         catch (Exception ex)
         {
             CrashLogger.Write("IslandViewModel.CopyOcrTextFromImageAsync", ex);
-            ShowShelfStatus("Metin okunamadı");
+            ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Get("Shelf_OcrError"));
             return false;
         }
     }
@@ -849,7 +852,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
             var ok = await ShelfShellService.CopyPathsToClipboardAsync([filePath]);
             if (ok)
             {
-                ShowShelfStatus("Panoya kopyalandı");
+                ShowShelfStatus(Pulse.Core.Localization.AppLocalization.Get("Shelf_CopiedToClipboard"));
             }
         }
         catch (Exception ex)
@@ -995,7 +998,9 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
     private bool _micMuted;
     public bool IsMicMuted => _micMuted;
     public string MicMuteGlyph => _micMuted ? "\uF781" : "\uE720";
-    public string MicMuteToolTip => _micMuted ? "Mikrofon Kapalı (Aç)" : "Mikrofon Açık (Sessize Al)";
+    public string MicMuteToolTip => _micMuted
+        ? Pulse.Core.Localization.AppLocalization.Get("Island_MicOffTooltip")
+        : Pulse.Core.Localization.AppLocalization.Get("Island_MicOnTooltip");
     public Visibility MicMutedDotVisibility => _micMuted ? Visibility.Visible : Visibility.Collapsed;
     public RelayCommand ToggleMicMuteCommand { get; }
 
@@ -1036,7 +1041,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         }
     }
 
-    private string _activeAudioDeviceName = "Hoparlör";
+    private string _activeAudioDeviceName = Pulse.Core.Localization.AppLocalization.Get("System_Speaker");
     private string _activeAudioDeviceGlyph = "\uE7F5";
     private bool _areHeadphonesConnected;
     private string? _headphoneDeviceName;
@@ -1075,9 +1080,9 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
 
     public string HeadphoneStatusTooltip => _areHeadphonesConnected
         ? (!string.IsNullOrWhiteSpace(_headphoneDeviceName)
-            ? $"Kulaklık Bağlı: {_headphoneDeviceName} (Ses Çıkışını Değiştir)"
-            : "Kulaklık Bağlı (Ses Çıkışını Değiştir)")
-        : "Kulaklık Bağlı Değil (Ses Çıkışını Değiştir)";
+            ? Pulse.Core.Localization.AppLocalization.Format("Island_HeadphoneConnectedNamedFmt", _headphoneDeviceName)
+            : Pulse.Core.Localization.AppLocalization.Get("Island_HeadphoneConnected"))
+        : Pulse.Core.Localization.AppLocalization.Get("Island_HeadphoneDisconnected");
 
     public void NotifyHeadphoneStateChanged()
     {
@@ -1095,7 +1100,9 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
     public bool HasBattery => _batteryPercent >= 0;
     public int BatteryPercent => _batteryPercent;
     public bool BatteryIsCharging => _batteryIsCharging;
-    public string BatterySummary => _batteryIsCharging ? $"%{_batteryPercent} Şarj Oluyor" : $"%{_batteryPercent} Pil";
+    public string BatterySummary => _batteryIsCharging
+        ? Pulse.Core.Localization.AppLocalization.Format("Island_BatteryChargingFmt", _batteryPercent)
+        : Pulse.Core.Localization.AppLocalization.Format("Island_BatteryLevelFmt", _batteryPercent);
     public string BatteryGlyph => _batteryIsCharging
         ? "\uEBAA"
         : (_batteryIsLow ? "\uEBA0" : "\uEBA2");
@@ -1269,8 +1276,8 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         }
     }
     public string FocusTimerModeText => _focusTimer.State == FocusTimerState.Completed
-        ? (_focusTimer.IsBreak ? "Mola bitti" : "Odak tamamlandı")
-        : (_focusTimer.IsBreak ? "Mola" : "Odaklanma");
+        ? (_focusTimer.IsBreak ? Pulse.Core.Localization.AppLocalization.Get("Island_BreakFinished") : Pulse.Core.Localization.AppLocalization.Get("Island_FocusCompleted"))
+        : (_focusTimer.IsBreak ? Pulse.Core.Localization.AppLocalization.Get("Island_FocusModeBreak") : Pulse.Core.Localization.AppLocalization.Get("Island_FocusModeWork"));
     public bool FocusTimerIsRunning => _focusTimer.IsRunning;
     public string FocusPlayPauseGlyph => _focusTimer.IsRunning ? "\uE769" : "\uE768";
 
@@ -1292,7 +1299,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         }
     }
 
-    public string CustomFocusMinutesLabel => $"{_customFocusMinutes:0} dk";
+    public string CustomFocusMinutesLabel => Pulse.Core.Localization.AppLocalization.Format("Island_MinutesShortFmt", (int)Math.Round(_customFocusMinutes));
 
     public bool IsCustomFocusEditing
     {
@@ -1412,9 +1419,9 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
             if (_activeEvent is not FileOperationEvent evt) return string.Empty;
             return evt.Status switch
             {
-                FileOperationStatus.InProgress => $"%{evt.ProgressPercentage:F0} Tamamlandı",
-                FileOperationStatus.Completed => "Tamamlandı",
-                FileOperationStatus.Failed => evt.ErrorMessage ?? "Başarısız Oldu",
+                FileOperationStatus.InProgress => Pulse.Core.Localization.AppLocalization.Format("Island_FileProgressFmt", Math.Round(evt.ProgressPercentage)),
+                FileOperationStatus.Completed => Pulse.Core.Localization.AppLocalization.Get("Island_FileCompleted"),
+                FileOperationStatus.Failed => evt.ErrorMessage ?? Pulse.Core.Localization.AppLocalization.Get("Island_FileFailed"),
                 _ => string.Empty
             };
         }
@@ -1454,13 +1461,13 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
                     : (HasDeveloperLiveSplitBadge ? DeveloperSplitBadgeText : $"{FileOperationProgress:F0}%"))));
 
     public string DetachedToolTip => IsFocusTimerActive
-        ? "Odak Sayacı"
+        ? Pulse.Core.Localization.AppLocalization.Get("Island_PageFocus")
         : (IsNotificationActive
             ? NotificationTitle
             : (_isSplitDemoForced
-                ? "Odak Sayacı (Demo)"
+                ? Pulse.Core.Localization.AppLocalization.Get("Island_FocusDemo")
                 : (HasShelfItems
-                    ? $"Dosya Rafı ({ShelfTotalSummary})"
+                    ? Pulse.Core.Localization.AppLocalization.Format("Island_DropShelfSummaryFmt", ShelfTotalSummary)
                     : (HasDeveloperLiveSplitBadge ? DeveloperSplitToolTip : FileOperationName))));
 
     public void OnDetachedPillClicked()
@@ -1589,6 +1596,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
 
     // Delegated Media ViewModel properties for unified XAML binding compatibility
     public MediaTrack? CurrentTrack => _media.CurrentTrack;
+    public string CurrentTrackTitle => _media.CurrentTrackTitle;
     public bool HasTrack => _media.HasTrack;
     public bool IsPlaying => _media.IsPlaying;
     public string AppDisplayName => _media.AppDisplayName;
@@ -2485,7 +2493,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
 
             if (e.IsDeviceSwitch)
             {
-                var newName = !string.IsNullOrEmpty(e.DeviceName) ? e.DeviceName : (_systemControl?.GetActiveAudioDevice().Name ?? "Hoparlör");
+                var newName = !string.IsNullOrEmpty(e.DeviceName) ? e.DeviceName : (_systemControl?.GetActiveAudioDevice().Name ?? Pulse.Core.Localization.AppLocalization.Get("System_Speaker"));
                 var newGlyph = !string.IsNullOrEmpty(e.DeviceGlyph) ? e.DeviceGlyph : (_systemControl?.GetActiveAudioDevice().Glyph ?? "\uE7F5");
 
                 if (_activeAudioDeviceName != newName || _activeAudioDeviceGlyph != newGlyph)
@@ -2651,6 +2659,32 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
+    private void OnAppLanguageChanged(object? sender, string languageCode)
+    {
+        ApplyOnUi(() =>
+        {
+            if (_disposed) return;
+            RefreshIdlePresentation();
+            NotifyDeveloperPropertiesChanged();
+            foreach (var item in ShelfItems)
+            {
+                item.RefreshLocalization();
+            }
+
+            OnPropertyChanged(nameof(CurrentTrackTitle));
+            OnPropertyChanged(nameof(ExpandedHeaderTitle));
+            OnPropertyChanged(nameof(ShelfDropPromptText));
+            OnPropertyChanged(nameof(ShelfTotalSummary));
+            OnPropertyChanged(nameof(MicMuteToolTip));
+            OnPropertyChanged(nameof(HeadphoneStatusTooltip));
+            OnPropertyChanged(nameof(BatterySummary));
+            OnPropertyChanged(nameof(FocusTimerModeText));
+            OnPropertyChanged(nameof(CustomFocusMinutesLabel));
+            OnPropertyChanged(nameof(DetachedToolTip));
+            OnPropertyChanged(nameof(ActiveAudioDeviceName));
+        });
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -2692,6 +2726,7 @@ public sealed partial class IslandViewModel : INotifyPropertyChanged, IDisposabl
         if (_settingsService is not null)
         {
             _settingsService.SettingsChanged -= OnIdleSettingsChanged;
+            Pulse.Core.Localization.AppLocalization.LanguageChanged -= OnAppLanguageChanged;
         }
 
         if (_systemControl is not null)

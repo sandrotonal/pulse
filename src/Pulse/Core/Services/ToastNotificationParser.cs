@@ -192,11 +192,11 @@ public static class ToastNotificationParser
         if (id.Contains("Firefox", StringComparison.OrdinalIgnoreCase) || id.Contains("Mozilla", StringComparison.OrdinalIgnoreCase)) return "Firefox";
         if (id.Contains("Spotify", StringComparison.OrdinalIgnoreCase)) return "Spotify";
         if (id.Contains("Steam", StringComparison.OrdinalIgnoreCase) || id.Contains("Valve", StringComparison.OrdinalIgnoreCase)) return "Steam";
-        if (id.Contains("Outlook", StringComparison.OrdinalIgnoreCase) || id.Contains("Mail", StringComparison.OrdinalIgnoreCase)) return "Posta";
+        if (id.Contains("Outlook", StringComparison.OrdinalIgnoreCase) || id.Contains("Mail", StringComparison.OrdinalIgnoreCase)) return Pulse.Core.Localization.AppLocalization.Get("System_Mail");
         if (id.Contains("WindowsUpdate", StringComparison.OrdinalIgnoreCase)) return "Windows Update";
-        if (id.Contains("Defender", StringComparison.OrdinalIgnoreCase) || id.Contains("SecHealth", StringComparison.OrdinalIgnoreCase)) return "Windows Güvenliği";
-        if (id.Contains("ScreenSketch", StringComparison.OrdinalIgnoreCase)) return "Ekran Alıntısı";
-        if (id.Contains("Explorer", StringComparison.OrdinalIgnoreCase)) return "Dosya Gezgini";
+        if (id.Contains("Defender", StringComparison.OrdinalIgnoreCase) || id.Contains("SecHealth", StringComparison.OrdinalIgnoreCase)) return Pulse.Core.Localization.AppLocalization.Get("System_WindowsSecurity");
+        if (id.Contains("ScreenSketch", StringComparison.OrdinalIgnoreCase)) return Pulse.Core.Localization.AppLocalization.Get("System_SnippingTool");
+        if (id.Contains("Explorer", StringComparison.OrdinalIgnoreCase)) return Pulse.Core.Localization.AppLocalization.Get("System_FileExplorer");
 
         var bangIndex = id.IndexOf('!');
         if (bangIndex > 0)

@@ -136,7 +136,7 @@ public sealed class LocalGitWatcherService : ILocalGitWatcherService
     {
         if (_disposed || !TryResolveGitRoot(repoPath, out var rootPath, out _))
         {
-            return new GitActionResult(false, "Geçerli yerel Git reposu bulunamadı.");
+            return new GitActionResult(false, Pulse.Core.Localization.AppLocalization.Get("Dev_InvalidLocalGitRepo"));
         }
 
         var result = await RunGitDetailedAsync(
@@ -147,15 +147,15 @@ public sealed class LocalGitWatcherService : ILocalGitWatcherService
 
         await RefreshRepoByPathAsync(rootPath, cancellationToken).ConfigureAwait(false);
         return result.ExitCode == 0
-            ? new GitActionResult(true, "Fetch tamamlandı")
-            : new GitActionResult(false, SummarizeGitFailure(result.Error, "Fetch başarısız."));
+            ? new GitActionResult(true, Pulse.Core.Localization.AppLocalization.Get("Dev_FetchCompleted"))
+            : new GitActionResult(false, SummarizeGitFailure(result.Error, Pulse.Core.Localization.AppLocalization.Get("Dev_FetchFailed")));
     }
 
     public async Task<GitActionResult> PullFastForwardAsync(string repoPath, CancellationToken cancellationToken = default)
     {
         if (_disposed || !TryResolveGitRoot(repoPath, out var rootPath, out _))
         {
-            return new GitActionResult(false, "Geçerli yerel Git reposu bulunamadı.");
+            return new GitActionResult(false, Pulse.Core.Localization.AppLocalization.Get("Dev_InvalidLocalGitRepo"));
         }
 
         var result = await RunGitDetailedAsync(
@@ -166,8 +166,8 @@ public sealed class LocalGitWatcherService : ILocalGitWatcherService
 
         await RefreshRepoByPathAsync(rootPath, cancellationToken).ConfigureAwait(false);
         return result.ExitCode == 0
-            ? new GitActionResult(true, "Pull (ff-only) tamamlandı")
-            : new GitActionResult(false, SummarizeGitFailure(result.Error, "Fast-forward pull yapılamadı."));
+            ? new GitActionResult(true, Pulse.Core.Localization.AppLocalization.Get("Dev_PullCompleted"))
+            : new GitActionResult(false, SummarizeGitFailure(result.Error, Pulse.Core.Localization.AppLocalization.Get("Dev_PullFailed")));
     }
 
     private async Task RefreshRepoByPathAsync(string rootPath, CancellationToken cancellationToken)
@@ -460,7 +460,7 @@ public sealed class LocalGitWatcherService : ILocalGitWatcherService
         }
         catch (OperationCanceledException)
         {
-            return (-1, string.Empty, "Git işlemi zaman aşımına uğradı.");
+            return (-1, string.Empty, Pulse.Core.Localization.AppLocalization.Get("Dev_GitTimeout"));
         }
         catch
         {
@@ -478,20 +478,20 @@ public sealed class LocalGitWatcherService : ILocalGitWatcherService
         if (stderr.Contains("diverg", StringComparison.OrdinalIgnoreCase) ||
             stderr.Contains("Not possible to fast-forward", StringComparison.OrdinalIgnoreCase))
         {
-            return "Dallar ayrışmış; terminalden merge/rebase gerekir.";
+            return Pulse.Core.Localization.AppLocalization.Get("Dev_BranchesDiverged");
         }
 
         if (stderr.Contains("local changes", StringComparison.OrdinalIgnoreCase) ||
             stderr.Contains("uncommitted changes", StringComparison.OrdinalIgnoreCase))
         {
-            return "Önce yerel değişiklikleri commit/stash edin.";
+            return Pulse.Core.Localization.AppLocalization.Get("Dev_CommitOrStashFirst");
         }
 
         if (stderr.Contains("Authentication", StringComparison.OrdinalIgnoreCase) ||
             stderr.Contains("Permission denied", StringComparison.OrdinalIgnoreCase) ||
             stderr.Contains("Could not read from remote", StringComparison.OrdinalIgnoreCase))
         {
-            return "Remote erişim/kimlik doğrulaması başarısız.";
+            return Pulse.Core.Localization.AppLocalization.Get("Dev_RemoteAuthFailed");
         }
 
         return fallback;

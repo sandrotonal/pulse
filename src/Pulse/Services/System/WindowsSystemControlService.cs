@@ -435,7 +435,7 @@ public sealed class WindowsSystemControlService : ISystemControlService, IDispos
         {
             if (_disposed)
             {
-                return ("Hoparlör", "\uE7F5");
+                return (Pulse.Core.Localization.AppLocalization.Get("System_Speaker"), "\uE7F5");
             }
 
             try
@@ -449,7 +449,7 @@ public sealed class WindowsSystemControlService : ISystemControlService, IDispos
                     _deviceEnumerator.GetDefaultAudioEndpoint(EDataFlow.eRender, ERole.eConsole, out var device) != 0 ||
                     device is null)
                 {
-                    return ("Hoparlör", "\uE7F5");
+                    return (Pulse.Core.Localization.AppLocalization.Get("System_Speaker"), "\uE7F5");
                 }
 
                 try
@@ -499,7 +499,7 @@ public sealed class WindowsSystemControlService : ISystemControlService, IDispos
                 CrashLogger.Write("WindowsSystemControlService.GetActiveAudioDevice", ex);
             }
 
-            return ("Hoparlör", "\uE7F5");
+            return (Pulse.Core.Localization.AppLocalization.Get("System_Speaker"), "\uE7F5");
         }
     }
 

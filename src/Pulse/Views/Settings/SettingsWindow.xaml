@@ -3,7 +3,7 @@
     x:Class="Pulse.Views.Settings.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Pulse Ayarları">
+    Title="Pulse Settings">
     <Grid x:Name="SettingsRoot">
         <Grid.Resources>
             <ResourceDictionary>
@@ -268,7 +268,7 @@
             </Grid.RowDefinitions>
 
         <Grid x:Name="TitleBarDragRegion" Grid.Row="0" Background="Transparent">
-            <TextBlock Text="PULSE  /  AYARLAR" FontSize="11" FontWeight="SemiBold" CharacterSpacing="90"
+            <TextBlock Text="{Binding X_Set_Eyebrow, Source={StaticResource Loc}}" FontSize="11" FontWeight="SemiBold" CharacterSpacing="90"
                        Foreground="{ThemeResource SettingsSecondary}" VerticalAlignment="Center" />
         </Grid>
 
@@ -276,47 +276,91 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Border Grid.Column="0" Width="48" Height="48" CornerRadius="12" Margin="0,0,14,0" VerticalAlignment="Center">
                 <Image Source="ms-appx:///Assets/Square44x44Logo.scale-200.png" Width="48" Height="48" />
             </Border>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="Ayarlar" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource SettingsText}" />
-                <TextBlock Text="Pulse deneyimini kendine göre düzenle." FontSize="13" Foreground="{ThemeResource SettingsSecondary}" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+                <TextBlock Text="{Binding X_Set_Title, Source={StaticResource Loc}}" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource SettingsText}" />
+                <TextBlock Text="{Binding X_Set_Subtitle, Source={StaticResource Loc}}" FontSize="13" Foreground="{ThemeResource SettingsSecondary}" />
             </StackPanel>
+            <!-- Quick Globe Language Switcher (always accessible regardless of current UI language) -->
+            <Border Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource SettingsCard}"
+                    BorderBrush="{ThemeResource SettingsCardBorder}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="4,3">
+                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE774;"
+                              FontFamily="Segoe MDL2 Assets"
+                              FontSize="12"
+                              Foreground="{ThemeResource SettingsSecondary}"
+                              VerticalAlignment="Center"
+                              Margin="5,0,4,0" />
+                    <Button x:Name="LangTrButton"
+                            Content="TR"
+                            Click="OnQuickLanguageTrClick"
+                            MinWidth="32"
+                            MinHeight="26"
+                            Padding="8,2"
+                            CornerRadius="7"
+                            BorderThickness="0"
+                            FontSize="11.5"
+                            FontWeight="SemiBold"
+                            Background="Transparent"
+                            ToolTipService.ToolTip="Türkçe"
+                            AutomationProperties.Name="Switch language to Turkish" />
+                    <Button x:Name="LangEnButton"
+                            Content="EN"
+                            Click="OnQuickLanguageEnClick"
+                            MinWidth="32"
+                            MinHeight="26"
+                            Padding="8,2"
+                            CornerRadius="7"
+                            BorderThickness="0"
+                            FontSize="11.5"
+                            FontWeight="SemiBold"
+                            Background="Transparent"
+                            ToolTipService.ToolTip="English"
+                            AutomationProperties.Name="Switch language to English" />
+                </StackPanel>
+            </Border>
         </Grid>
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
             <StackPanel Spacing="0">
                 <!-- 1. DİNAMİK ADA DAVRANIŞI -->
-                <TextBlock Text="DİNAMİK ADA DAVRANIŞI" Style="{StaticResource SectionTitleStyle}" Margin="0,6,0,8" />
+                <TextBlock Text="{Binding X_Set_SecBehavior, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,6,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,4" Margin="0,0,0,16">
                     <StackPanel Spacing="0">
                         <!-- Hover Expand -->
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="İmleç üzerine geldiğinde tepki ver" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Fare adanın üzerine geldiğinde önizleme veya otomatik genişleme davranışını etkinleştirir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_HoverReact, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_HoverReactDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding EnableHoverExpand, Mode=TwoWay}"
-                                          AutomationProperties.Name="İmleç üzerine geldiğinde genişlet" />
+                                          AutomationProperties.Name="{Binding X_Set_HoverExpandAuto, Source={StaticResource Loc}}" />
                         </Grid>
 
                         <!-- Hover Action -->
                         <Grid MinHeight="52" Margin="0,2,0,6">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="168" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Üzerine gelme davranışı" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="İmleç beklediğinde dalga çubuğu mu göstersin yoksa kartı tam mı açsın." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_HoverBehavior, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_HoverBehaviorDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ComboBox Grid.Column="1" SelectedIndex="{Binding HoverActionIndex, Mode=TwoWay}"
                                       IsEnabled="{Binding EnableHoverExpand}"
-                                      AutomationProperties.Name="Üzerine gelme davranışı"
+                                      AutomationProperties.Name="{Binding X_Set_HoverBehavior, Source={StaticResource Loc}}"
                                       HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                <ComboBoxItem Content="Önizleme çubukları" />
-                                <ComboBoxItem Content="Kartı genişlet" />
+                                <ComboBoxItem Content="{Binding X_Set_PreviewBars, Source={StaticResource Loc}}" />
+                                <ComboBoxItem Content="{Binding X_Set_ExpandCard, Source={StaticResource Loc}}" />
                             </ComboBox>
                         </Grid>
 
@@ -324,15 +368,15 @@
                         <StackPanel Spacing="4" Margin="0,2,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="İmleç tepki gecikmesi" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_HoverDelay, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding HoverExpandDelayLabel}" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Fare adanın üzerinde bu süre kadar durduktan sonra tepki verir. Kısa değerler daha hızlı açılır." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_HoverDelayDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="0" Maximum="1000" StepFrequency="50" IsEnabled="{Binding EnableHoverExpand}"
                                     Foreground="{ThemeResource SettingsAccent}"
                                     Value="{Binding HoverExpandDelayMs, Mode=TwoWay}"
-                                    AutomationProperties.Name="İmleç genişletme gecikmesi" Margin="0,2,0,0" />
+                                    AutomationProperties.Name="{Binding X_Set_HoverDelayAuto, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -340,15 +384,15 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="168" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Kompakt tıklama davranışı" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Kompakt adaya tıklandığında yapılacak varsayılan eylem. Uzun basma tamamlayıcı eylemi çalıştırır." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_CompactClick, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_CompactClickDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ComboBox Grid.Column="1" SelectedIndex="{Binding CompactClickActionIndex, Mode=TwoWay}"
-                                      AutomationProperties.Name="Kompakt tıklama davranışı"
+                                      AutomationProperties.Name="{Binding X_Set_CompactClick, Source={StaticResource Loc}}"
                                       HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                <ComboBoxItem Content="Kartı genişlet" />
-                                <ComboBoxItem Content="Uygulamayı öne getir" />
-                                <ComboBoxItem Content="Oynat / Duraklat" />
+                                <ComboBoxItem Content="{Binding X_Set_ExpandCard, Source={StaticResource Loc}}" />
+                                <ComboBoxItem Content="{Binding X_Set_ActivateApp, Source={StaticResource Loc}}" />
+                                <ComboBoxItem Content="{Binding X_Set_PlayPause, Source={StaticResource Loc}}" />
                             </ComboBox>
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
@@ -357,27 +401,27 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="İşlemden sonra otomatik küçült" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Fare çekildikten sonra adayı otomatik olarak kompakt moda alır." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_AutoCollapse, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_AutoCollapseDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding AutoCollapse, Mode=TwoWay}"
-                                          AutomationProperties.Name="İşlemden sonra otomatik küçült" />
+                                          AutomationProperties.Name="{Binding X_Set_AutoCollapse, Source={StaticResource Loc}}" />
                         </Grid>
 
                         <!-- Auto Collapse Delay -->
                         <StackPanel Spacing="4" Margin="0,2,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Otomatik küçültme gecikmesi" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_CollapseDelay, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding AutoCollapseDelayLabel}" FontSize="12" FontWeight="SemiBold"
                                            Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="İmleç adadan ayrıldıktan sonra kartın küçülmeden önce bekleyeceği süre." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_CollapseDelayDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="300" Maximum="3000" StepFrequency="100" IsEnabled="{Binding AutoCollapse}"
                                     Foreground="{ThemeResource SettingsAccent}"
                                     Value="{Binding AutoCollapseDelayMs, Mode=TwoWay}"
-                                    AutomationProperties.Name="Otomatik küçültme gecikmesi" Margin="0,2,0,0" />
+                                    AutomationProperties.Name="{Binding X_Set_CollapseDelay, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -385,12 +429,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Tam ekranda otomatik gizle" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Oyun, video veya sunum tam ekrana geçtiğinde adayı tamamen gizler; tam ekran bitince geri getirir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_FullscreenHide, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_FullscreenHideDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding AutoHideOnFullscreen, Mode=TwoWay}"
-                                          AutomationProperties.Name="Tam ekranda otomatik gizle" />
+                                          AutomationProperties.Name="{Binding X_Set_FullscreenHide, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -398,45 +442,45 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Canlı ritim ekolayzırı" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Kompakt adada çalan parçanın ritmine uygun dalga barları gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_Equalizer, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_EqualizerDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding ShowEqualizer, Mode=TwoWay}"
-                                          AutomationProperties.Name="Canlı ritim ekolayzırı" />
+                                          AutomationProperties.Name="{Binding X_Set_Equalizer, Source={StaticResource Loc}}" />
                         </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- 2. BOŞTA GÖRÜNÜM -->
-                <TextBlock Text="BOŞTA GÖRÜNÜM" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding X_Set_SecIdle, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,4" Margin="0,0,0,16">
                     <StackPanel Spacing="0">
                         <!-- Clock -->
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Saat" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Kompakt adada canlı saati gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_Clock, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_ClockDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding ShowIdleClock, Mode=TwoWay}"
-                                          AutomationProperties.Name="Boşta saati göster" />
+                                          AutomationProperties.Name="{Binding X_Set_ShowIdleClockAuto, Source={StaticResource Loc}}" />
                         </Grid>
 
                         <!-- Clock Format -->
                         <Grid MinHeight="48" Margin="0,0,0,6">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="152" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Saat biçimi" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="24 saat veya AM/PM gösterimi." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_ClockFormat, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_ClockFormatDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ComboBox Grid.Column="1" SelectedIndex="{Binding ClockFormatIndex, Mode=TwoWay}"
                                       IsEnabled="{Binding ShowIdleClock}"
-                                      AutomationProperties.Name="Saat biçimi"
+                                      AutomationProperties.Name="{Binding X_Set_ClockFormat, Source={StaticResource Loc}}"
                                       HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                <ComboBoxItem Content="24 saat (14:05)" />
-                                <ComboBoxItem Content="12 saat (2:05 PM)" />
+                                <ComboBoxItem Content="{Binding X_Set_Clock24, Source={StaticResource Loc}}" />
+                                <ComboBoxItem Content="{Binding X_Set_Clock12, Source={StaticResource Loc}}" />
                             </ComboBox>
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
@@ -445,12 +489,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Tarih" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Saatin altında gün ve tarihi gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_Date, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_DateDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding ShowIdleDate, Mode=TwoWay}"
-                                          AutomationProperties.Name="Boşta tarihi göster" />
+                                          AutomationProperties.Name="{Binding X_Set_ShowIdleDateAuto, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -458,27 +502,27 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Hava durumu" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Sıcaklık ve hava durumu simgesini gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_Weather, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_WeatherDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding ShowIdleWeather, Mode=TwoWay}"
-                                          AutomationProperties.Name="Boşta hava durumunu göster" />
+                                          AutomationProperties.Name="{Binding X_Set_ShowIdleWeatherAuto, Source={StaticResource Loc}}" />
                         </Grid>
 
                         <!-- Temperature Unit -->
                         <Grid MinHeight="48" Margin="0,0,0,4">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="152" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Sıcaklık birimi" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Derece göstergesi için °C veya °F." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_TempUnit, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_TempUnitDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ComboBox Grid.Column="1" SelectedIndex="{Binding TemperatureUnitIndex, Mode=TwoWay}"
                                       IsEnabled="{Binding ShowIdleWeather}"
-                                      AutomationProperties.Name="Sıcaklık birimi"
+                                      AutomationProperties.Name="{Binding X_Set_TempUnit, Source={StaticResource Loc}}"
                                       HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                <ComboBoxItem Content="Santigrat (°C)" />
-                                <ComboBoxItem Content="Fahrenhayt (°F)" />
+                                <ComboBoxItem Content="{Binding X_Set_TempC, Source={StaticResource Loc}}" />
+                                <ComboBoxItem Content="{Binding X_Set_TempF, Source={StaticResource Loc}}" />
                             </ComboBox>
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
@@ -488,27 +532,27 @@
                             <Grid MinHeight="46">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="152" /></Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center" Spacing="2">
-                                    <TextBlock Text="Konum" Style="{StaticResource SettingLabelStyle}" />
-                                    <TextBlock Text="Hava durumu için konum kaynağı." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding X_Set_Location, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                    <TextBlock Text="{Binding X_Set_LocationDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <ComboBox Grid.Column="1" SelectedIndex="{Binding IdleLocationSourceIndex, Mode=TwoWay}"
                                           IsEnabled="{Binding ShowIdleWeather}"
-                                          AutomationProperties.Name="Konum kaynağı"
+                                          AutomationProperties.Name="{Binding X_Set_LocationSourceAuto, Source={StaticResource Loc}}"
                                           HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                    <ComboBoxItem Content="Otomatik (IP)" />
-                                    <ComboBoxItem Content="Elle seç" />
+                                    <ComboBoxItem Content="{Binding X_Set_LocAuto, Source={StaticResource Loc}}" />
+                                    <ComboBoxItem Content="{Binding X_Set_LocManual, Source={StaticResource Loc}}" />
                                 </ComboBox>
                             </Grid>
 
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <TextBox Text="{Binding LocationCityDraft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         PlaceholderText="Şehir adı (ör. İstanbul)"
-                                         AutomationProperties.Name="Şehir adı"
+                                         PlaceholderText="{Binding X_Set_CityPlaceholder, Source={StaticResource Loc}}"
+                                         AutomationProperties.Name="{Binding X_Set_CityAuto, Source={StaticResource Loc}}"
                                          IsEnabled="{Binding CanEditManualLocation}"
                                          KeyDown="OnLocationCityKeyDown"
                                          VerticalAlignment="Center" />
-                                <Button Grid.Column="1" Content="Şehri doğrula"
+                                <Button Grid.Column="1" Content="{Binding X_Set_VerifyCity, Source={StaticResource Loc}}"
                                         Style="{StaticResource FooterActionButtonStyle}"
                                         Command="{Binding ApplyLocationCommand}"
                                         IsEnabled="{Binding CanEditManualLocation}"
@@ -520,38 +564,38 @@
                                        Foreground="{ThemeResource SettingsSecondary}"
                                        AutomationProperties.LiveSetting="Polite"
                                        TextWrapping="Wrap" />
-                            <TextBlock Text="Hava durumu Open-Meteo'dan alınır. Otomatik konum için IP adresiniz ipwho.is'e gönderilir."
+                            <TextBlock Text="{Binding X_Set_WeatherNotice, Source={StaticResource Loc}}"
                                        FontSize="11" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- 3. MEDYA VE KONTROLLER -->
-                <TextBlock Text="MEDYA VE KONTROLLER" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding X_Set_SecMedia, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,4" Margin="0,0,0,16">
                     <StackPanel Spacing="0">
                         <!-- Dynamic Artwork Tint -->
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Albüm kapağına göre dinamik renk tonlaması" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Adanın arka planını ve butonlarını albüm kapağı renkleriyle canlandırır." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_DynamicTint, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_DynamicTintDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding DynamicColorTint, Mode=TwoWay}"
-                                          AutomationProperties.Name="Albüm kapağına göre dinamik renk tonlaması" />
+                                          AutomationProperties.Name="{Binding X_Set_DynamicTint, Source={StaticResource Loc}}" />
                         </Grid>
 
                         <!-- Artwork Tint Strength -->
                         <StackPanel Spacing="4" Margin="0,2,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Kapak rengi yoğunluğu" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_TintStrength, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding ArtworkTintStrengthLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Albüm kapağının ada arka planına yansıma şiddeti. Düşük değerler daha sakin, yüksek değerler daha canlı bir ton verir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_TintStrengthDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="0" Maximum="100" StepFrequency="1" IsEnabled="{Binding DynamicColorTint}" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding ArtworkTintStrength, Mode=TwoWay}" AutomationProperties.Name="Kapak rengi yoğunluğu" Margin="0,2,0,0" />
+                                    Value="{Binding ArtworkTintStrength, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_TintStrength, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -559,12 +603,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="İleri ve geri sarma kontrolleri" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Oynatıcı kartında 15 saniye geri ve ileri atlama butonlarını gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_SeekControls, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_SeekControlsDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding ShowSeekControls, Mode=TwoWay}"
-                                          AutomationProperties.Name="İleri ve geri sarma kontrollerini göster" />
+                                          AutomationProperties.Name="{Binding X_Set_SeekControlsAuto, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -572,12 +616,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Şarkı sözlerini göster" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Genişletilmiş müzik kartında LRCLIB'den alınan senkronize şarkı sözlerini gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_ShowLyrics, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_ShowLyricsDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding ShowLyrics, Mode=TwoWay}"
-                                          AutomationProperties.Name="Şarkı sözlerini göster" />
+                                          AutomationProperties.Name="{Binding X_Set_ShowLyrics, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -585,30 +629,30 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Parça değişim bildirimleri" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Yeni parça başladığında adanın kısa bir bilgilendirme göstermesini sağlar." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_TrackNotif, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_TrackNotifDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding ShowTrackChangeNotifications, Mode=TwoWay}"
-                                          AutomationProperties.Name="Parça değişim bildirimleri" />
+                                          AutomationProperties.Name="{Binding X_Set_TrackNotif, Source={StaticResource Loc}}" />
                         </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- 4. ODAK SAYACI (POMODORO) -->
-                <TextBlock Text="ODAK SAYACI (POMODORO)" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding X_Set_SecFocus, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,4" Margin="0,0,0,16">
                     <StackPanel Spacing="10" Margin="0,6,0,8">
                         <!-- Default Focus Minutes -->
                         <StackPanel Spacing="4">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Varsayılan odak süresi" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_FocusDefault, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding FocusDefaultMinutesLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Tepsi, sağ tık menüsü veya kısayoldan başlatılan odak oturumunun süresi." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_FocusDefaultDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="1" Maximum="180" StepFrequency="1" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding FocusDefaultMinutes, Mode=TwoWay}" AutomationProperties.Name="Varsayılan odak süresi" Margin="0,2,0,0" />
+                                    Value="{Binding FocusDefaultMinutes, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_FocusDefault, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -616,12 +660,12 @@
                         <StackPanel Spacing="4">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Mola süresi" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_FocusBreak, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding FocusBreakMinutesLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Odak oturumu tamamlandığında otomatik geçiş yapılan mola süresi." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_FocusBreakDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="1" Maximum="60" StepFrequency="1" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding FocusBreakMinutes, Mode=TwoWay}" AutomationProperties.Name="Mola süresi" Margin="0,2,0,0" />
+                                    Value="{Binding FocusBreakMinutes, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_FocusBreak, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -629,30 +673,30 @@
                         <StackPanel Spacing="4">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Özel sayaç süresi" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_FocusCustom, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding FocusCustomMinutesLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Odak panelinde saate tıklanarak düzenlenen özel çalışma süresi." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_FocusCustomDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="1" Maximum="180" StepFrequency="1" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding FocusCustomMinutes, Mode=TwoWay}" AutomationProperties.Name="Özel sayaç süresi" Margin="0,2,0,0" />
+                                    Value="{Binding FocusCustomMinutes, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_FocusCustom, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- 5. BİLDİRİMLER -->
-                <TextBlock Text="BİLDİRİMLER" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding X_Set_SecNotifications, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,4" Margin="0,0,0,16">
                     <StackPanel Spacing="0">
                         <!-- Do Not Disturb -->
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Rahatsız Etmeyin" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Acil düşük pil uyarıları dışındaki bildirimleri, indirmeleri ve parça banner'larını susturur." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_Dnd, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_DndDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding DoNotDisturb, Mode=TwoWay}"
-                                          AutomationProperties.Name="Rahatsız Etmeyin" />
+                                          AutomationProperties.Name="{Binding X_Set_Dnd, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -660,12 +704,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Ses değişimi göstergesi" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Ses donanım tuşlarıyla veya başka uygulamalardan değiştiğinde adada kısa bir gösterge çıkarır." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_AudioHud, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_AudioHudDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding AudioNotifications, Mode=TwoWay}"
-                                          AutomationProperties.Name="Ses değişimi göstergesi" />
+                                          AutomationProperties.Name="{Binding X_Set_AudioHud, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -673,12 +717,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Pil ve güç olayları" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Şarj bağlandığında ve pil azaldığında adada bildirim gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_PowerEvents, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_PowerEventsDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding PowerNotifications, Mode=TwoWay}"
-                                          AutomationProperties.Name="Pil ve güç olayları" />
+                                          AutomationProperties.Name="{Binding X_Set_PowerEvents, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -686,12 +730,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="İndirme bildirimleri" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="İndirilenler klasörüne tamamlanan her dosya için adada kısa bir bildirim gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_DownloadNotif, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_DownloadNotifDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding DownloadNotifications, Mode=TwoWay}"
-                                          AutomationProperties.Name="İndirme bildirimleri" />
+                                          AutomationProperties.Name="{Binding X_Set_DownloadNotif, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -699,12 +743,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Windows sistem bildirimleri" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="WhatsApp, Discord, tarayıcı ve Windows bildirimlerini canlı olarak adada gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_WinToast, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_WinToastDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding SystemToastNotifications, Mode=TwoWay}"
-                                          AutomationProperties.Name="Windows sistem bildirimleri" />
+                                          AutomationProperties.Name="{Binding X_Set_WinToast, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -712,12 +756,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Bluetooth cihaz bildirimleri" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Bluetooth kulaklık veya çevre birimleri bağlandığında bilgi gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_BluetoothNotif, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_BluetoothNotifDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding BluetoothNotifications, Mode=TwoWay}"
-                                          AutomationProperties.Name="Bluetooth cihaz bildirimleri" />
+                                          AutomationProperties.Name="{Binding X_Set_BluetoothNotif, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -725,12 +769,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Ekran görüntüsü bildirimleri" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Yeni ekran görüntüsü kaydedildiğinde adada hızlı açma bildirimi gösterir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_ShotNotif, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_ShotNotifDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding ScreenshotNotifications, Mode=TwoWay}"
-                                          AutomationProperties.Name="Ekran görüntüsü bildirimleri" />
+                                          AutomationProperties.Name="{Binding X_Set_ShotNotif, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -738,12 +782,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Ekran görüntülerini otomatik rafa ekle" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Alınan ekran görüntülerini anında Dosya Rafı'na düşürerek tek tıkla sürükle-bırak sağlar." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_AutoShelfShot, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_AutoShelfShotDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding AutoAddScreenshotsToShelf, Mode=TwoWay}"
-                                          AutomationProperties.Name="Ekran görüntülerini otomatik rafa ekle" />
+                                          AutomationProperties.Name="{Binding X_Set_AutoShelfShot, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -751,12 +795,12 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Sayaç bitince ses çal" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Odak veya mola süresi dolduğunda kısa bir sistem bildirim sesi çalar." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_FocusSound, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_FocusSoundDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding FocusCompletionSound, Mode=TwoWay}"
-                                          AutomationProperties.Name="Sayaç bitince ses çal" />
+                                          AutomationProperties.Name="{Binding X_Set_FocusSound, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -764,30 +808,30 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Odaklanırken Rahatsız Etmeyin'i aç" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Odak sayacı başladığında bildirimleri susturur, bitince eski durumuna döndürür." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_FocusAutoDnd, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_FocusAutoDndDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding FocusAutoDoNotDisturb, Mode=TwoWay}"
-                                          AutomationProperties.Name="Odaklanırken Rahatsız Etmeyin'i aç" />
+                                          AutomationProperties.Name="{Binding X_Set_FocusAutoDnd, Source={StaticResource Loc}}" />
                         </Grid>
                     </StackPanel>
                 </Border>
                 <!-- 6. GÖRÜNÜM VE ANİMASYON -->
-                <TextBlock Text="GÖRÜNÜM VE ANİMASYON" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding X_Set_SecAppearance, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,4" Margin="0,0,0,16">
                     <StackPanel Spacing="0">
                         <!-- Theme -->
                         <Grid MinHeight="52">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="152" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Görünüm teması" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Arayüz renk temasını seçin." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_Theme, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_ThemeDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ComboBox Grid.Column="1" SelectedIndex="{Binding ThemeIndex, Mode=TwoWay}"
-                                      AutomationProperties.Name="Görünüm teması"
+                                      AutomationProperties.Name="{Binding X_Set_Theme, Source={StaticResource Loc}}"
                                       HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                <ComboBoxItem Content="Sistem" /><ComboBoxItem Content="Koyu" /><ComboBoxItem Content="Açık" />
+                                <ComboBoxItem Content="{Binding X_Set_ThemeSystem, Source={StaticResource Loc}}" /><ComboBoxItem Content="{Binding X_Set_ThemeDark, Source={StaticResource Loc}}" /><ComboBoxItem Content="{Binding X_Set_ThemeLight, Source={StaticResource Loc}}" />
                             </ComboBox>
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
@@ -796,13 +840,13 @@
                         <Grid MinHeight="52">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="152" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Hareket akıcılığı" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Geçiş ve yaylanma animasyonlarının dinamizmi." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_MotionFluidity, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_MotionFluidityDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ComboBox Grid.Column="1" SelectedIndex="{Binding AnimationIndex, Mode=TwoWay}"
-                                      AutomationProperties.Name="Hareket akıcılığı"
+                                      AutomationProperties.Name="{Binding X_Set_MotionFluidity, Source={StaticResource Loc}}"
                                       HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                <ComboBoxItem Content="Az" /><ComboBoxItem Content="Dengeli" /><ComboBoxItem Content="Akıcı" />
+                                <ComboBoxItem Content="{Binding X_Set_AnimMinimal, Source={StaticResource Loc}}" /><ComboBoxItem Content="{Binding X_Set_AnimBalanced, Source={StaticResource Loc}}" /><ComboBoxItem Content="{Binding X_Set_AnimDynamic, Source={StaticResource Loc}}" />
                             </ComboBox>
                         </Grid>
 
@@ -810,12 +854,12 @@
                         <StackPanel Spacing="4" Margin="0,2,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Animasyon hızı" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_MotionSpeed, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding MotionSpeedLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Geçişlerin genel hızı. Yüksek değerler daha çevik, düşük değerler daha sakin bir akış verir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_MotionSpeedDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="70" Maximum="140" StepFrequency="5" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding MotionSpeed, Mode=TwoWay}" AutomationProperties.Name="Animasyon hızı" Margin="0,2,0,0" />
+                                    Value="{Binding MotionSpeed, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_MotionSpeed, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -823,44 +867,44 @@
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Cam efekti (Glassmorphism)" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Adanın arkasındaki masaüstünü yakalayıp bulanıklaştırarak gerçek cam (frost) efekti uygular." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_Glass, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_GlassDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding UseTransparency, Mode=TwoWay}"
-                                          AutomationProperties.Name="Cam efekti" />
+                                          AutomationProperties.Name="{Binding X_Set_GlassAuto, Source={StaticResource Loc}}" />
                         </Grid>
 
                         <!-- Transparency Strength -->
                         <StackPanel Spacing="4" Margin="0,2,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Saydamlık" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_Transparency, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding TransparencyLevelLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Cam efektinin şeffaflığı. 0% opak, 100% en saydam görünüm." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_TransparencyDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="0" Maximum="100" StepFrequency="1" IsEnabled="{Binding UseTransparency}" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding TransparencyLevel, Mode=TwoWay}" AutomationProperties.Name="Saydamlık" Margin="0,2,0,0" />
+                                    Value="{Binding TransparencyLevel, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_Transparency, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- 7. KONUM VE BOYUT -->
-                <TextBlock Text="KONUM VE BOYUT" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding X_Set_SecPosition, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,4" Margin="0,0,0,16">
                     <StackPanel Spacing="10" Margin="0,6,0,8">
                         <!-- Preferred Monitor -->
                         <Grid MinHeight="48">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="196" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Hedef ekran" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Çoklu monitör düzeninde adanın görüneceği ekran." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_Monitor, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_MonitorDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ComboBox Grid.Column="1"
                                       ItemsSource="{Binding MonitorOptions}"
                                       DisplayMemberPath="DisplayName"
                                       SelectedIndex="{Binding SelectedMonitorIndex, Mode=TwoWay}"
-                                      AutomationProperties.Name="Hedef ekran"
+                                      AutomationProperties.Name="{Binding X_Set_Monitor, Source={StaticResource Loc}}"
                                       HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
@@ -869,12 +913,12 @@
                         <StackPanel Spacing="4">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Ekran üst kenar boşluğu (Floating Gap)" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_TopOffset, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding TopOffsetLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Adanın ekranın üst kenarından olan mesafesini canlı olarak ayarlar. 0 px tam tepeye sabitler." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_TopOffsetDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="0" Maximum="120" StepFrequency="1" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding TopOffset, Mode=TwoWay}" AutomationProperties.Name="Ekran üst kenar boşluğu" Margin="0,2,0,0" />
+                                    Value="{Binding TopOffset, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_TopOffsetAuto, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
 
                         <Border Style="{StaticResource DividerStyle}" />
@@ -883,17 +927,17 @@
                         <StackPanel Spacing="4">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Yatay konum (Sola / Sağa kaydırma)" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_HorizOffset, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding HorizontalOffsetLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <Button Grid.Column="2" Content="Sıfırla"
+                                <Button Grid.Column="2" Content="{Binding X_Set_Reset, Source={StaticResource Loc}}"
                                         Command="{Binding ResetHorizontalOffsetCommand}"
                                         Style="{StaticResource FooterActionButtonStyle}"
                                         Padding="10,4" MinHeight="26" FontSize="11.5"
-                                        AutomationProperties.Name="Yatay konumu sıfırla" />
+                                        AutomationProperties.Name="{Binding X_Set_ResetHorizAuto, Source={StaticResource Loc}}" />
                             </Grid>
-                            <TextBlock Text="Kamera çentiği veya üst çubuk düzeni için adayı yatay eksende sağa ya da sola kaydırır." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_HorizOffsetDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="-400" Maximum="400" StepFrequency="5" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding HorizontalOffset, Mode=TwoWay}" AutomationProperties.Name="Yatay konum" Margin="0,2,0,0" />
+                                    Value="{Binding HorizontalOffset, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_HorizOffsetAuto, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
 
                         <Border Style="{StaticResource DividerStyle}" />
@@ -902,29 +946,45 @@
                         <StackPanel Spacing="4">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Ada ölçeği" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_Scale, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding IslandScaleLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                             </Grid>
-                            <TextBlock Text="Dinamik adanın genel boyut oranını ayarlar." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding X_Set_ScaleDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             <Slider Minimum="80" Maximum="125" StepFrequency="5" Foreground="{ThemeResource SettingsAccent}"
-                                    Value="{Binding IslandScale, Mode=TwoWay}" AutomationProperties.Name="Ada boyutu" Margin="0,2,0,0" />
+                                    Value="{Binding IslandScale, Mode=TwoWay}" AutomationProperties.Name="{Binding X_Set_ScaleAuto, Source={StaticResource Loc}}" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- 8. SİSTEM -->
-                <TextBlock Text="SİSTEM" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding X_Set_SecSystem, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,4" Margin="0,0,0,16">
                     <StackPanel Spacing="0">
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Windows ile başlat" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Windows açıldığında Pulse otomatik olarak başlasın." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Settings_Language, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding Settings_LanguageDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" VerticalAlignment="Center" Width="170"
+                                      SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}"
+                                      AutomationProperties.Name="{Binding Settings_Language, Source={StaticResource Loc}}">
+                                <ComboBoxItem Content="{Binding Settings_LanguageAuto, Source={StaticResource Loc}}" />
+                                <ComboBoxItem Content="Türkçe" />
+                                <ComboBoxItem Content="English" />
+                            </ComboBox>
+                        </Grid>
+                        <Border Style="{StaticResource DividerStyle}" />
+
+                        <Grid MinHeight="54">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+                                <TextBlock Text="{Binding X_Set_StartWithWin, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_StartWithWinDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding StartWithWindows, Mode=TwoWay}"
-                                          AutomationProperties.Name="Windows ile başlat" />
+                                          AutomationProperties.Name="{Binding X_Set_StartWithWin, Source={StaticResource Loc}}" />
                         </Grid>
                         <Border Style="{StaticResource DividerStyle}" />
 
@@ -933,12 +993,12 @@
                             <Grid MinHeight="48">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                    <TextBlock Text="Genel klavye kısayolları (Win+Alt+I / Win+Shift+F)" Style="{StaticResource SettingLabelStyle}" />
-                                    <TextBlock Text="Win+Alt+I adayı gizler/gösterir, Win+Shift+F odak sayacını başlatır veya duraklatır." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding X_Set_Hotkeys, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                    <TextBlock Text="{Binding X_Set_HotkeysDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                               OnContent="" OffContent="" IsOn="{Binding EnableGlobalHotkeys, Mode=TwoWay}"
-                                              AutomationProperties.Name="Genel klavye kısayolları" />
+                                              AutomationProperties.Name="{Binding X_Set_HotkeysAuto, Source={StaticResource Loc}}" />
                             </Grid>
                             <TextBlock Text="{Binding HotkeyWarningMessage}"
                                        Visibility="{Binding HotkeyWarningVisibility}"
@@ -951,18 +1011,18 @@
                 </Border>
 
                 <!-- 9. GELİŞTİRİCİ (GİT & GİTHUB) -->
-                <TextBlock Text="GELİŞTİRİCİ (GİT &amp; GİTHUB)" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding X_Set_SecDev, Source={StaticResource Loc}}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
                 <Border Style="{StaticResource SettingsGlassCardStyle}" Background="{ThemeResource SettingsCard}" BorderBrush="{ThemeResource SettingsCardBorder}" Padding="16,4,16,8" Margin="0,0,0,16">
                     <StackPanel Spacing="8">
                         <Grid MinHeight="54">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="Geliştirici Çalışma Alanı (Opt-in)" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Adada 5. Git &amp; GitHub panelini, canlı CI bildirimlerini ve commit takibini açar." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_DevOptIn, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_DevOptInDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                             </StackPanel>
                             <ToggleSwitch Grid.Column="1" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           OnContent="" OffContent="" IsOn="{Binding EnableDeveloperWorkspace, Mode=TwoWay}"
-                                          AutomationProperties.Name="Geliştirici Çalışma Alanı" />
+                                          AutomationProperties.Name="{Binding X_Set_DevOptInAuto, Source={StaticResource Loc}}" />
                         </Grid>
 
                         <StackPanel Visibility="{Binding DeveloperWorkspaceSettingsVisibility}" Spacing="10">
@@ -975,12 +1035,12 @@
                                     CornerRadius="8"
                                     Padding="10,8">
                                 <StackPanel Spacing="3">
-                                    <TextBlock Text="Nasıl Kullanılır?" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" />
-                                    <TextBlock Text="1. Yerel Git repo klasörü ekleyin: adanın 5. sayfasında aktif branch, dosya değişikliği, ↑/↓ farkı, son commit ve tek tık Fetch/Pull görünür."
+                                    <TextBlock Text="{Binding X_Set_HowItWorks, Source={StaticResource Loc}}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" />
+                                    <TextBlock Text="{Binding X_Set_DevGuide1, Source={StaticResource Loc}}"
                                                FontSize="11.5" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
-                                    <TextBlock Text="2. GitHub reposu (sahibi/repo) ile CI (Actions) akışları ve açık PR'lar izlenir; + PR Aç ile compare ekranına geçebilirsiniz."
+                                    <TextBlock Text="{Binding X_Set_DevGuide2, Source={StaticResource Loc}}"
                                                FontSize="11.5" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
-                                    <TextBlock Text="3. Token (PAT) eklerseniz özel repolar açılır ve PR satırındaki 'Merge → Onayla?' ile doğrudan adadan PR birleştirilebilir."
+                                    <TextBlock Text="{Binding X_Set_DevGuide3, Source={StaticResource Loc}}"
                                                FontSize="11.5" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
@@ -990,14 +1050,14 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center" Spacing="2">
-                                        <TextBlock Text="Yerel Git depoları" Style="{StaticResource SettingLabelStyle}" />
-                                        <TextBlock Text="Seçilen projelerin .git klasörü sıfır CPU yüküyle izlenir." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding X_Set_LocalRepos, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                        <TextBlock Text="{Binding X_Set_LocalReposDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="Klasör ekle"
+                                    <Button Grid.Column="1" Content="{Binding X_Set_AddFolder, Source={StaticResource Loc}}"
                                             Click="OnAddLocalRepoClick"
                                             Style="{StaticResource FooterActionButtonStyle}"
                                             Padding="12,5" MinHeight="28" FontSize="12"
-                                            AutomationProperties.Name="Yerel Git repo klasörü ekle" />
+                                            AutomationProperties.Name="{Binding X_Set_AddFolderAuto, Source={StaticResource Loc}}" />
                                 </Grid>
 
                                 <ItemsControl Visibility="{Binding HasDeveloperLocalRepositoriesVisibility}"
@@ -1011,7 +1071,7 @@
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0" Text="{Binding}" FontSize="11.5" Foreground="{ThemeResource SettingsText}"
                                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Content="Kaldır" Tag="{Binding}" Click="OnRemoveLocalRepoClick"
+                                                <Button Grid.Column="1" Content="{Binding X_Set_Remove, Source={StaticResource Loc}}" Tag="{Binding}" Click="OnRemoveLocalRepoClick"
                                                         Style="{StaticResource FooterActionButtonStyle}" Padding="8,2" MinHeight="22" FontSize="11" />
                                             </Grid>
                                         </DataTemplate>
@@ -1023,15 +1083,15 @@
 
                             <!-- GitHub Repositories -->
                             <StackPanel Spacing="6">
-                                <TextBlock Text="GitHub depoları (owner/repo)" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="GitHub Actions ve açık PR'lar izlenir (yerel repoların origin URL'si otomatik algılanır)." FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_GhRepos, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_GhReposDesc, Source={StaticResource Loc}}" FontSize="12" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBox Text="{Binding NewGitHubRepoSlug, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             PlaceholderText="ör. sandrotonal/pulse veya repo URL"
+                                             PlaceholderText="{Binding X_Set_GhRepoPlaceholder, Source={StaticResource Loc}}"
                                              KeyDown="OnNewGitHubRepoKeyDown"
-                                             AutomationProperties.Name="GitHub deposu ekle" />
-                                    <Button Grid.Column="1" Content="Ekle"
+                                             AutomationProperties.Name="{Binding X_Set_GhRepoAddAuto, Source={StaticResource Loc}}" />
+                                    <Button Grid.Column="1" Content="{Binding X_Set_Add, Source={StaticResource Loc}}"
                                             Command="{Binding AddGitHubRepositoryCommand}"
                                             Style="{StaticResource FooterActionButtonStyle}"
                                             Padding="12,5" MinHeight="32" FontSize="12" />
@@ -1048,7 +1108,7 @@
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0" Text="{Binding}" FontSize="12" FontWeight="SemiBold"
                                                            Foreground="{ThemeResource SettingsText}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Content="Kaldır" Tag="{Binding}" Click="OnRemoveGitHubRepoClick"
+                                                <Button Grid.Column="1" Content="{Binding X_Set_Remove, Source={StaticResource Loc}}" Tag="{Binding}" Click="OnRemoveGitHubRepoClick"
                                                         Style="{StaticResource FooterActionButtonStyle}" Padding="8,2" MinHeight="22" FontSize="11" />
                                             </Grid>
                                         </DataTemplate>
@@ -1064,42 +1124,42 @@
                             <!-- Live Notification & Polling Toggles -->
                             <Grid MinHeight="42">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Split adada canlı CI / PR rozeti" Style="{StaticResource SettingLabelStyle}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding X_Set_DevLiveBadge, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" TextWrapping="Wrap" Margin="0,0,12,0" />
                                 <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" IsOn="{Binding ShowDeveloperLiveActivity, Mode=TwoWay}" />
                             </Grid>
                             <Grid MinHeight="42">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Yeni yerel commit &amp; branch değişimi bildirimi" Style="{StaticResource SettingLabelStyle}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding X_Set_DevNotifyCommit, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" TextWrapping="Wrap" Margin="0,0,12,0" />
                                 <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" IsOn="{Binding NotifyOnGitCommits, Mode=TwoWay}" />
                             </Grid>
                             <Grid MinHeight="42">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="GitHub Actions başlangıç / sonuç bildirimi" Style="{StaticResource SettingLabelStyle}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding X_Set_DevNotifyCi, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" TextWrapping="Wrap" Margin="0,0,12,0" />
                                 <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" IsOn="{Binding NotifyOnGitHubActions, Mode=TwoWay}" />
                             </Grid>
                             <Grid MinHeight="42">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="Yeni açık Pull Request bildirimi" Style="{StaticResource SettingLabelStyle}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding X_Set_DevNotifyPr, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" TextWrapping="Wrap" Margin="0,0,12,0" />
                                 <ToggleSwitch Grid.Column="1" MinWidth="0" OnContent="" OffContent="" IsOn="{Binding NotifyOnPullRequests, Mode=TwoWay}" />
                             </Grid>
 
                             <StackPanel Spacing="4">
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="GitHub yenileme aralığı" Style="{StaticResource SettingLabelStyle}" />
+                                    <TextBlock Text="{Binding X_Set_DevPoll, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
                                     <TextBlock Grid.Column="1" Text="{Binding DeveloperPollIntervalLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource SettingsAccent}" VerticalAlignment="Center" />
                                 </Grid>
                                 <Slider Minimum="30" Maximum="300" StepFrequency="15" Foreground="{ThemeResource SettingsAccent}"
                                         Value="{Binding DeveloperPollIntervalSeconds, Mode=TwoWay}"
-                                        AutomationProperties.Name="GitHub yenileme aralığı" />
+                                        AutomationProperties.Name="{Binding X_Set_DevPoll, Source={StaticResource Loc}}" />
                             </StackPanel>
 
                             <Border Style="{StaticResource DividerStyle}" />
 
                             <!-- Optional PAT stored in Windows PasswordVault -->
                             <StackPanel Spacing="6">
-                                <TextBlock Text="GitHub Personal Access Token (İsteğe bağlı)" Style="{StaticResource SettingLabelStyle}" />
-                                <TextBlock Text="Özel repolar ve yüksek API kotası için. Düz metin dosyasına yazılmaz; Windows Credential Manager'da saklanır." FontSize="11.5" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding X_Set_GhPat, Source={StaticResource Loc}}" Style="{StaticResource SettingLabelStyle}" />
+                                <TextBlock Text="{Binding X_Set_GhPatDesc, Source={StaticResource Loc}}" FontSize="11.5" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
                                 <Grid ColumnSpacing="6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -1107,9 +1167,9 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <PasswordBox x:Name="GitHubTokenPasswordBox" Grid.Column="0" PlaceholderText="github_pat_..." />
-                                    <Button Grid.Column="1" Content="Kaydet" Click="OnSaveGitHubTokenClick"
+                                    <Button Grid.Column="1" Content="{Binding X_Set_Save, Source={StaticResource Loc}}" Click="OnSaveGitHubTokenClick"
                                             Style="{StaticResource FooterActionButtonStyle}" Padding="10,4" MinHeight="30" FontSize="12" />
-                                    <Button Grid.Column="2" Content="Sil" Click="OnClearGitHubTokenClick"
+                                    <Button Grid.Column="2" Content="{Binding X_Set_Delete, Source={StaticResource Loc}}" Click="OnClearGitHubTokenClick"
                                             Style="{StaticResource FooterActionButtonStyle}" Padding="10,4" MinHeight="30" FontSize="12" />
                                 </Grid>
                                 <TextBlock Text="{Binding GitHubTokenStatusMessage}" FontSize="11.5" Foreground="{ThemeResource SettingsSecondary}" TextWrapping="Wrap" />
@@ -1134,11 +1194,11 @@
                 <Button Grid.Column="0"
                         Click="OnRestoreDefaultsClick"
                         Style="{StaticResource FooterActionButtonStyle}"
-                        ToolTipService.ToolTip="Tüm ayarları ilk kurulum değerlerine döndür"
-                        AutomationProperties.Name="Varsayılan ayarlara dön">
+                        ToolTipService.ToolTip="{Binding X_Set_RestoreTooltip, Source={StaticResource Loc}}"
+                        AutomationProperties.Name="{Binding X_Set_RestoreAuto, Source={StaticResource Loc}}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <FontIcon Glyph="&#xE7A7;" FontSize="13" Foreground="{ThemeResource SettingsText}" />
-                        <TextBlock Text="Varsayılana dön" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource SettingsText}" />
+                        <TextBlock Text="{Binding X_Set_RestoreBtn, Source={StaticResource Loc}}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource SettingsText}" />
                     </StackPanel>
                 </Button>
 
@@ -1161,11 +1221,11 @@
                         Foreground="{ThemeResource SettingsPrimaryButtonForeground}"
                         Padding="16,7"
                         MinHeight="34"
-                        ToolTipService.ToolTip="Ayarları hemen kaydet"
-                        AutomationProperties.Name="Ayarları kaydet">
+                        ToolTipService.ToolTip="{Binding X_Set_SaveTooltip, Source={StaticResource Loc}}"
+                        AutomationProperties.Name="{Binding X_Set_SaveAuto, Source={StaticResource Loc}}">
                     <StackPanel Orientation="Horizontal" Spacing="7">
                         <FontIcon Glyph="&#xE74E;" FontSize="13" Foreground="{ThemeResource SettingsPrimaryButtonForeground}" />
-                        <TextBlock Text="Kaydet" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource SettingsPrimaryButtonForeground}" />
+                        <TextBlock Text="{Binding X_Set_Save, Source={StaticResource Loc}}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource SettingsPrimaryButtonForeground}" />
                     </StackPanel>
                 </Button>
             </Grid>

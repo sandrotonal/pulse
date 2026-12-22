@@ -297,7 +297,7 @@ public sealed partial class IslandWindow
         }
 
         HotkeyConflictWarning = conflicts.Count > 0
-            ? $"{string.Join(" ve ", conflicts)} kısayolu başka bir uygulama tarafından kullanılıyor."
+            ? Pulse.Core.Localization.AppLocalization.Format("Island_HotkeyConflictFmt", string.Join(Pulse.Core.Localization.AppLocalization.Get("Island_And"), conflicts))
             : string.Empty;
     }
 

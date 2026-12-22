@@ -37,7 +37,7 @@ public interface ISystemControlService
     bool ToggleMicMute() => false;
 
     /// <summary>Returns the friendly name and glyph for the default render audio endpoint.</summary>
-    (string Name, string Glyph) GetActiveAudioDevice() => ("Hoparlör", "\uE7F5");
+    (string Name, string Glyph) GetActiveAudioDevice() => (Pulse.Core.Localization.AppLocalization.Get("System_Speaker"), "\uE7F5");
 
     /// <summary>Returns true if headphones/headset are connected to the system, along with optional name.</summary>
     (bool IsConnected, string? DeviceName) GetHeadphoneStatus() => (false, null);

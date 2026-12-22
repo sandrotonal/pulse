@@ -4,6 +4,7 @@ using Pulse.Core.Services;
 
 namespace Pulse.Tests.Services;
 
+[Collection("Localization")]
 public sealed class DropShelfServiceTests : IDisposable
 {
     private readonly string _rootDir;
