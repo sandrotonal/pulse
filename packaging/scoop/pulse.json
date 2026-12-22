@@ -1,12 +1,12 @@
 {
-    "version": "2.6.0",
+    "version": "2.6.1",
     "description": "A native, fluid Dynamic Island for Windows 11 with media controls, synced lyrics, Pomodoro focus timer, Drop Shelf, system controls, and opt-in Git/GitHub deck.",
     "homepage": "https://github.com/sandrotonal/pulse",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/sandrotonal/pulse/releases/download/v2.6.0/Pulse-win-x64.zip",
-            "hash": "210a4b2d01995e7073636a566b0add02333862e7daa628c5861522303171fc56"
+            "url": "https://github.com/sandrotonal/pulse/releases/download/v2.6.1/Pulse-win-x64.zip",
+            "hash": "fa9b8a533cc68d937104be3f0be53a1ebb668cc7bff0fc04d3cf07420b757545"
         }
     },
     "bin": "Pulse.exe",
