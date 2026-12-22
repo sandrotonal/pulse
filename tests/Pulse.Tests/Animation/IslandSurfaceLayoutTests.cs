@@ -327,14 +327,13 @@ public sealed class IslandSurfaceLayoutTests
         Assert.Equal(20.0 * scale, m.PillCornerRadius, precision: 3);
         Assert.Equal(10.0 * scale, m.SplitGap, precision: 3);
 
-        // Left clock/date column and right weather/city column must share identical stacked height
+        // Left clock/date stack fills 70% of pill height; right single-row weather matches clock presence
         double leftHeight = m.IdleClockLineHeight + m.IdleDateLineHeight;
-        double rightHeight = m.IdleWeatherRowHeight + m.IdleWeatherCityLineHeight;
-        Assert.Equal(leftHeight, rightHeight, precision: 3);
-
-        // 70% vertical fill leaves equal 15% breathing room above and below against the rounded pill rim
         Assert.Equal(0.70, leftHeight / m.PillHeight, precision: 3);
-        Assert.True(m.IdleDividerHeight < leftHeight);
+        Assert.Equal(m.IdleClockFontSize, m.IdleWeatherTempFontSize, precision: 3);
+        Assert.True(m.IdleWeatherIconSize < m.PillHeight);
+        Assert.InRange(m.IdleWeatherHeaderSpacing / scale, 6.0, 8.0);
+        Assert.InRange((m.CompactHorizontalPadding + m.IdleInnerMarginH) / scale, 18.0, 22.0);
 
         // Horizontal padding + inner margin must comfortably clear the capsule corner curvature at stack top/bottom
         double topMargin = (m.PillHeight - leftHeight) * 0.5;

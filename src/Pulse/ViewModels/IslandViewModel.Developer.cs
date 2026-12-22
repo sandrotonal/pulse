@@ -301,8 +301,12 @@ public sealed partial class IslandViewModel
     {
         get
         {
-            var latest = CurrentGitHubSnapshot?.LatestRun;
-            if (latest is null) return "\uE943";
+            var snap = CurrentGitHubSnapshot;
+            var latest = snap?.LatestRun;
+            if (latest is null)
+            {
+                return !string.IsNullOrWhiteSpace(snap?.ErrorMessage) ? "\uE7BA" : "\uE943";
+            }
             if (latest.IsInProgress) return "\uE895";
             if (latest.IsSuccess) return "\uE73E";
             if (latest.IsFailure) return "\uEA39";
@@ -315,8 +319,14 @@ public sealed partial class IslandViewModel
         get
         {
             var isLight = DesktopFrostService.ResolveIsLightTheme(_media.Theme);
-            var latest = CurrentGitHubSnapshot?.LatestRun;
-            if (latest is null) return isLight ? CiNeutralLightBrush : CiNeutralDarkBrush;
+            var snap = CurrentGitHubSnapshot;
+            var latest = snap?.LatestRun;
+            if (latest is null)
+            {
+                return !string.IsNullOrWhiteSpace(snap?.ErrorMessage)
+                    ? (isLight ? CiRunningLightBrush : CiRunningDarkBrush)
+                    : (isLight ? CiNeutralLightBrush : CiNeutralDarkBrush);
+            }
             if (latest.IsInProgress) return isLight ? CiRunningLightBrush : CiRunningDarkBrush;
             if (latest.IsSuccess) return isLight ? CiSuccessLightBrush : CiSuccessDarkBrush;
             if (latest.IsFailure) return isLight ? CiFailLightBrush : CiFailDarkBrush;
@@ -340,6 +350,12 @@ public sealed partial class IslandViewModel
 
             if (CurrentGitHubSnapshot?.ErrorMessage is { Length: > 0 } err)
             {
+                // Avoid repeating the same error already shown in DevCiStatusSummary when no workflow run exists.
+                if (CurrentGitHubSnapshot.LatestRun is null && CurrentGitHubSnapshot.ActiveRun is null)
+                {
+                    return string.Empty;
+                }
+
                 return err;
             }
 

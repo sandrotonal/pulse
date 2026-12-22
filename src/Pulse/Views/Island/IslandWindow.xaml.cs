@@ -1247,24 +1247,15 @@ public sealed partial class IslandWindow : Window
         CompactView.Padding = new Thickness(m.CompactHorizontalPadding, 0, m.CompactHorizontalPadding, 0);
 
         IdleContent.Margin = new Thickness(m.IdleInnerMarginH, 0, m.IdleInnerMarginH, 0);
-        IdleSmartPanel.Spacing = m.IdleItemSpacing;
-        IdleClockStack.MinWidth = m.IdleBlockMinWidth;
         IdleClockBlock.FontSize = m.IdleClockFontSize;
         IdleClockBlock.LineHeight = m.IdleClockLineHeight;
         IdleDateBlock.FontSize = m.IdleDateFontSize;
         IdleDateBlock.LineHeight = m.IdleDateLineHeight;
-        IdleDivider.Width = m.IdleDividerWidth;
-        IdleDivider.Height = m.IdleDividerHeight;
-        IdleWeatherStack.MinWidth = m.IdleBlockMinWidth;
-        IdleWeatherHeader.Height = m.IdleWeatherRowHeight;
-        IdleWeatherHeader.Spacing = m.IdleWeatherHeaderSpacing;
+        IdleWeatherStack.Spacing = m.IdleWeatherHeaderSpacing;
         IdleWeatherIconBox.Width = m.IdleWeatherIconSize;
         IdleWeatherIconBox.Height = m.IdleWeatherIconSize;
         IdleWeatherTempBlock.FontSize = m.IdleWeatherTempFontSize;
         IdleWeatherTempBlock.LineHeight = m.IdleWeatherTempLineHeight;
-        IdleWeatherCityBlock.FontSize = m.IdleWeatherCityFontSize;
-        IdleWeatherCityBlock.LineHeight = m.IdleWeatherCityLineHeight;
-        IdleWeatherCityBlock.MaxWidth = m.IdleWeatherCityMaxWidth;
         IdleBrandPanel.Spacing = m.IdleBrandSpacing;
         IdleBrandIconBorder.Width = m.IdleBrandIconSize;
         IdleBrandIconBorder.Height = m.IdleBrandIconSize;

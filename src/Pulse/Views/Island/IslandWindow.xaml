@@ -60,6 +60,8 @@
                 <Setter Property="Foreground"           Value="{ThemeResource SecondaryText}" />
                 <Setter Property="BorderThickness"      Value="0" />
                 <Setter Property="Padding"              Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment"   Value="Center" />
                 <Setter Property="UseSystemFocusVisuals" Value="True" />
                 <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource PrimaryText}" />
                 <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource IslandSolidSurface}" />
@@ -68,6 +70,8 @@
                         <ControlTemplate TargetType="Button">
                             <Grid x:Name="RootGrid"
                                   Background="{TemplateBinding Background}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
                                   CornerRadius="{TemplateBinding CornerRadius}">
                                 <VisualStateManager.VisualStateGroups>
                                     <VisualStateGroup x:Name="CommonStates">
@@ -96,8 +100,9 @@
                                     </VisualStateGroup>
                                 </VisualStateManager.VisualStateGroups>
                                 <ContentPresenter
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
+                                    Padding="{TemplateBinding Padding}"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                     Foreground="{TemplateBinding Foreground}" />
                             </Grid>
                         </ControlTemplate>
@@ -338,29 +343,31 @@
                       VerticalAlignment="Top"
                       Padding="12,0,12,0">
 
-                    <!-- Idle: live clock/date + weather strip; brand fallback when all info is off -->
+                    <!-- Idle: authentic Apple Dynamic Island left/right split (clock+date | negative space | layered vector weather+temp) -->
                     <Grid x:Name="IdleContent"
                           Visibility="{Binding CustomIdleVisibility}"
-                          Margin="4,0,4,0"
-                          HorizontalAlignment="Center"
+                          Margin="7,0,7,0"
+                          HorizontalAlignment="Stretch"
                           VerticalAlignment="Center">
-                        <StackPanel x:Name="IdleSmartPanel"
-                                    Orientation="Horizontal"
-                                    Spacing="10"
-                                    VerticalAlignment="Center"
-                                    Visibility="{Binding IdleSmartVisibility}">
+                        <Grid x:Name="IdleSmartPanel"
+                              ColumnDefinitions="Auto,*,Auto"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"
+                              Visibility="{Binding IdleSmartVisibility}">
+                            <!-- Left Section: Time & Date (left-aligned tight stack, tabular-nums) -->
                             <StackPanel x:Name="IdleClockStack"
-                                        MinWidth="52"
+                                        Grid.Column="0"
                                         Spacing="0"
-                                        HorizontalAlignment="Center"
+                                        HorizontalAlignment="Left"
                                         VerticalAlignment="Center"
                                         Visibility="{Binding IdleClockStackVisibility}">
                                 <TextBlock x:Name="IdleClockBlock"
                                            Text="{Binding IdleClockText}"
                                            FontSize="15" FontWeight="SemiBold"
                                            LineHeight="17" LineStackingStrategy="BlockLineHeight"
-                                           TextAlignment="Center"
-                                           HorizontalAlignment="Center"
+                                           CharacterSpacing="-20"
+                                           TextAlignment="Left"
+                                           HorizontalAlignment="Left"
                                            Typography.NumeralAlignment="Tabular"
                                            Foreground="{ThemeResource PrimaryText}"
                                            Visibility="{Binding IdleClockVisibility}" />
@@ -368,122 +375,219 @@
                                            Text="{Binding IdleDateText}"
                                            FontSize="9.5" FontWeight="Medium"
                                            LineHeight="11" LineStackingStrategy="BlockLineHeight"
-                                           TextAlignment="Center"
-                                           HorizontalAlignment="Center"
+                                           TextAlignment="Left"
+                                           HorizontalAlignment="Left"
                                            Foreground="{ThemeResource PrimaryText}"
-                                           Opacity="0.72"
+                                           Opacity="0.55"
                                            Visibility="{Binding IdleDateVisibility}" />
                             </StackPanel>
 
-                            <Border x:Name="IdleDivider"
-                                    Width="1" Height="18"
-                                    Background="{ThemeResource PrimaryText}"
-                                    Opacity="0.24"
-                                    VerticalAlignment="Center"
-                                    Visibility="{Binding IdleDividerVisibility}" />
-
+                            <!-- Right Section: Layered Multi-Tone Vector Weather Icon + Temperature -->
                             <StackPanel x:Name="IdleWeatherStack"
-                                        MinWidth="52"
-                                        Spacing="0"
-                                        HorizontalAlignment="Center"
+                                        Grid.Column="2"
+                                        Orientation="Horizontal"
+                                        Spacing="6.5"
+                                        HorizontalAlignment="Right"
                                         VerticalAlignment="Center"
                                         Visibility="{Binding IdleWeatherVisibility}"
                                         Opacity="{Binding IdleWeatherOpacity}"
                                         ToolTipService.ToolTip="{Binding IdleWeatherTooltip}">
-                                <StackPanel x:Name="IdleWeatherHeader"
-                                            Height="17"
-                                            Orientation="Horizontal"
-                                            Spacing="4"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center">
-                                    <Viewbox x:Name="IdleWeatherIconBox"
-                                             Width="13.5" Height="13.5"
-                                             Stretch="Uniform"
-                                             VerticalAlignment="Center">
-                                        <Grid Width="16" Height="16">
-                                            <Canvas x:Name="WeatherIconClearDay" Width="16" Height="16" Visibility="Collapsed">
-                                                <Ellipse Canvas.Left="4.8" Canvas.Top="4.8" Width="6.4" Height="6.4" Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" />
-                                                <Path Data="M 8,1.5 L 8,3.2 M 8,12.8 L 8,14.5 M 1.5,8 L 3.2,8 M 12.8,8 L 14.5,8 M 3.4,3.4 L 4.6,4.6 M 12.6,3.4 L 11.4,4.6 M 3.4,12.6 L 4.6,11.4 M 12.6,12.6 L 11.4,11.4"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconClearNight" Width="16" Height="16" Visibility="Collapsed">
-                                                <Path Data="M 8.2,2.7 A 5.2,5.2 0 1 0 13.3,7.9 A 3.9,3.9 0 0 1 8.2,2.7 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeLineJoin="Round" />
-                                                <Ellipse Canvas.Left="11.4" Canvas.Top="2.6" Width="1.7" Height="1.7" Fill="{ThemeResource PrimaryText}" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconPartlyCloudyDay" Width="16" Height="16" Visibility="Collapsed">
-                                                <Path Data="M 5.0,2.1 L 5.0,2.9 M 2.2,3.4 L 2.8,4.0 M 1.3,6.2 L 2.1,6.2 M 7.8,3.4 L 7.2,4.0 M 3.2,8.1 A 2.5,2.5 0 1 1 7.2,5.0"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                <Path Data="M 5.4,13.2 L 12.2,13.2 C 13.5,13.2 14.5,12.2 14.5,10.9 C 14.5,9.7 13.6,8.7 12.4,8.6 C 12.0,6.9 10.5,5.7 8.7,5.7 C 6.8,5.7 5.3,7.1 5.1,8.9 C 4.0,9.1 3.2,10.0 3.2,11.1 C 3.2,12.3 4.2,13.2 5.4,13.2 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeLineJoin="Round" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconPartlyCloudyNight" Width="16" Height="16" Visibility="Collapsed">
-                                                <Path Data="M 11.8,1.7 A 2.4,2.4 0 1 0 14.2,4.1 A 1.85,1.85 0 0 1 11.8,1.7 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.25" StrokeLineJoin="Round" />
-                                                <Path Data="M 4.0,13.2 L 10.4,13.2 C 11.6,13.2 12.6,12.2 12.6,11.0 C 12.6,9.8 11.7,8.9 10.6,8.8 C 10.2,7.1 8.8,6.0 7.0,6.0 C 5.2,6.0 3.7,7.3 3.5,9.1 C 2.5,9.3 1.8,10.1 1.8,11.1 C 1.8,12.3 2.8,13.2 4.0,13.2 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeLineJoin="Round" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconCloudy" Width="16" Height="16" Visibility="Visible">
-                                                <Path Data="M 4.4,11.8 L 11.8,11.8 C 13.1,11.8 14.1,10.8 14.1,9.5 C 14.1,8.3 13.2,7.3 12.0,7.2 C 11.6,5.3 9.9,4.0 8.0,4.0 C 5.9,4.0 4.2,5.6 4.0,7.6 C 2.8,7.8 1.9,8.8 1.9,10.0 C 1.9,11.0 3.0,11.8 4.4,11.8 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeLineJoin="Round" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconFog" Width="16" Height="16" Visibility="Collapsed">
-                                                <Path Data="M 4.4,8.6 L 11.8,8.6 C 13.0,8.6 13.9,7.7 13.9,6.6 C 13.9,5.6 13.1,4.7 12.1,4.6 C 11.7,3.2 10.3,2.2 8.6,2.2 C 6.7,2.2 5.2,3.5 5.0,5.1 C 3.8,5.2 2.9,6.1 2.9,7.1 C 2.9,8.0 3.6,8.6 4.4,8.6 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.3" StrokeLineJoin="Round" />
-                                                <Path Data="M 2.5,11.1 L 13.5,11.1 M 4.2,13.6 L 11.8,13.6"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconRain" Width="16" Height="16" Visibility="Collapsed">
-                                                <Path Data="M 4.4,9.5 L 11.8,9.5 C 13.0,9.5 14.0,8.6 14.0,7.4 C 14.0,6.3 13.1,5.4 12.0,5.3 C 11.6,3.6 10.0,2.3 8.1,2.3 C 6.0,2.3 4.3,3.8 4.1,5.7 C 3.0,5.9 2.1,6.8 2.1,7.9 C 2.1,8.8 3.1,9.5 4.4,9.5 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeLineJoin="Round" />
-                                                <Path Data="M 5.4,11.5 L 4.5,13.9 M 8.2,11.5 L 7.3,13.9 M 11.0,11.5 L 10.1,13.9"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconHeavyRain" Width="16" Height="16" Visibility="Collapsed">
-                                                <Path Data="M 4.4,9.2 L 11.8,9.2 C 13.0,9.2 14.0,8.3 14.0,7.1 C 14.0,6.0 13.1,5.1 12.0,5.0 C 11.6,3.3 10.0,2.0 8.1,2.0 C 6.0,2.0 4.3,3.5 4.1,5.4 C 3.0,5.6 2.1,6.5 2.1,7.6 C 2.1,8.5 3.1,9.2 4.4,9.2 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeLineJoin="Round" />
-                                                <Path Data="M 4.5,11.1 L 3.4,14.2 M 7.0,11.1 L 5.9,14.2 M 9.5,11.1 L 8.4,14.2 M 12.0,11.1 L 10.9,14.2"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconSnow" Width="16" Height="16" Visibility="Collapsed">
-                                                <Path Data="M 4.4,9.4 L 11.8,9.4 C 13.0,9.4 14.0,8.5 14.0,7.3 C 14.0,6.2 13.1,5.3 12.0,5.2 C 11.6,3.5 10.0,2.2 8.1,2.2 C 6.0,2.2 4.3,3.7 4.1,5.6 C 3.0,5.8 2.1,6.7 2.1,7.8 C 2.1,8.7 3.1,9.4 4.4,9.4 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeLineJoin="Round" />
-                                                <Ellipse Canvas.Left="4.1" Canvas.Top="11.3" Width="2.0" Height="2.0" Fill="{ThemeResource PrimaryText}" />
-                                                <Ellipse Canvas.Left="7.1" Canvas.Top="12.6" Width="2.0" Height="2.0" Fill="{ThemeResource PrimaryText}" />
-                                                <Ellipse Canvas.Left="10.1" Canvas.Top="11.3" Width="2.0" Height="2.0" Fill="{ThemeResource PrimaryText}" />
-                                            </Canvas>
-                                            <Canvas x:Name="WeatherIconThunderstorm" Width="16" Height="16" Visibility="Collapsed">
-                                                <Path Data="M 4.4,9.2 L 11.8,9.2 C 13.0,9.2 14.0,8.3 14.0,7.1 C 14.0,6.0 13.1,5.1 12.0,5.0 C 11.6,3.3 10.0,2.0 8.1,2.0 C 6.0,2.0 4.3,3.5 4.1,5.4 C 3.0,5.6 2.1,6.5 2.1,7.6 C 2.1,8.5 3.1,9.2 4.4,9.2 Z"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeLineJoin="Round" />
-                                                <Path Data="M 8.8,9.3 L 6.6,12.1 L 8.9,12.1 L 7.2,14.8"
-                                                      Stroke="{ThemeResource PrimaryText}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                                            </Canvas>
-                                        </Grid>
-                                    </Viewbox>
-                                    <TextBlock x:Name="IdleWeatherTempBlock"
-                                               Text="{Binding IdleWeatherTemperature}"
-                                               FontSize="13.5" FontWeight="SemiBold"
-                                               LineHeight="17" LineStackingStrategy="BlockLineHeight"
-                                               Typography.NumeralAlignment="Tabular"
-                                               Foreground="{ThemeResource PrimaryText}"
-                                               VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock x:Name="IdleWeatherCityBlock"
-                                           Text="{Binding IdleWeatherCity}"
-                                           FontSize="9.5" FontWeight="Medium"
-                                           LineHeight="11" LineStackingStrategy="BlockLineHeight"
-                                           TextAlignment="Center"
-                                           HorizontalAlignment="Center"
+                                <Viewbox x:Name="IdleWeatherIconBox"
+                                         Width="16.5" Height="16.5"
+                                         Stretch="Uniform"
+                                         VerticalAlignment="Center">
+                                    <Grid Width="24" Height="24">
+                                        <!-- Clear Day: warm golden-amber sun disc with soft rays -->
+                                        <Canvas x:Name="WeatherIconClearDay" Width="24" Height="24" Visibility="Collapsed">
+                                            <Path Data="M 12,2.2 L 12,4.4 M 12,19.6 L 12,21.8 M 2.2,12 L 4.4,12 M 19.6,12 L 21.8,12 M 5.1,5.1 L 6.6,6.6 M 17.4,17.4 L 18.9,18.9 M 18.9,5.1 L 17.4,6.6 M 6.6,17.4 L 5.1,18.9"
+                                                  Stroke="#FFD86B" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.9" />
+                                            <Ellipse Canvas.Left="6.4" Canvas.Top="6.4" Width="11.2" Height="11.2">
+                                                <Ellipse.Fill>
+                                                    <LinearGradientBrush StartPoint="0.15,0.1" EndPoint="0.85,0.95">
+                                                        <GradientStop Color="#FFF29C" Offset="0" />
+                                                        <GradientStop Color="#FFC43D" Offset="0.55" />
+                                                        <GradientStop Color="#FF981A" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Ellipse.Fill>
+                                            </Ellipse>
+                                        </Canvas>
+
+                                        <!-- Clear Night: soft pale-yellow crescent moon + subtle star glints -->
+                                        <Canvas x:Name="WeatherIconClearNight" Width="24" Height="24" Visibility="Collapsed">
+                                            <Path Data="M 13.6,3.4 A 8.4,8.4 0 1 0 20.8,15.6 A 6.6,6.6 0 0 1 13.6,3.4 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.2,0.1" EndPoint="0.85,0.9">
+                                                        <GradientStop Color="#FFF7C8" Offset="0" />
+                                                        <GradientStop Color="#F6DC78" Offset="0.6" />
+                                                        <GradientStop Color="#DFB948" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                            <Path Data="M 18.2,4.2 L 18.7,5.7 L 20.2,6.2 L 18.7,6.7 L 18.2,8.2 L 17.7,6.7 L 16.2,6.2 L 17.7,5.7 Z"
+                                                  Fill="#FFF4B8" Opacity="0.9" />
+                                            <Ellipse Canvas.Left="19.6" Canvas.Top="9.6" Width="1.6" Height="1.6" Fill="#FFEFA8" Opacity="0.65" />
+                                        </Canvas>
+
+                                        <!-- Partly Cloudy Day: warm sun tucked upper-right behind soft translucent cloud -->
+                                        <Canvas x:Name="WeatherIconPartlyCloudyDay" Width="24" Height="24" Visibility="Collapsed">
+                                            <Ellipse Canvas.Left="11.2" Canvas.Top="3.4" Width="9.4" Height="9.4">
+                                                <Ellipse.Fill>
+                                                    <LinearGradientBrush StartPoint="0.15,0.1" EndPoint="0.85,0.9">
+                                                        <GradientStop Color="#FFF08A" Offset="0" />
+                                                        <GradientStop Color="#FFC13B" Offset="0.58" />
+                                                        <GradientStop Color="#FF9519" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Ellipse.Fill>
+                                            </Ellipse>
+                                            <Path Data="M 6.2,19.8 L 16.8,19.8 C 19.3,19.8 21.2,17.9 21.2,15.5 C 21.2,13.3 19.6,11.5 17.4,11.3 C 16.7,8.3 14.0,6.2 10.8,6.2 C 7.2,6.2 4.3,9.0 4.0,12.5 C 2.3,13.0 1.2,14.5 1.2,16.3 C 1.2,18.3 3.4,19.8 6.2,19.8 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#FAFCFF" Offset="0" />
+                                                        <GradientStop Color="#DCE4EE" Offset="0.65" />
+                                                        <GradientStop Color="#BAC6D4" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                        </Canvas>
+
+                                        <!-- Partly Cloudy Night: soft pale-yellow crescent moon behind shaded translucent cloud -->
+                                        <Canvas x:Name="WeatherIconPartlyCloudyNight" Width="24" Height="24" Visibility="Collapsed">
+                                            <Path Data="M 15.8,2.4 A 5.4,5.4 0 1 0 21.2,9.8 A 4.2,4.2 0 0 1 15.8,2.4 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.2,0.1" EndPoint="0.85,0.9">
+                                                        <GradientStop Color="#FFF6C2" Offset="0" />
+                                                        <GradientStop Color="#F3D674" Offset="0.65" />
+                                                        <GradientStop Color="#D8B348" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                            <Path Data="M 5.8,20.0 L 16.4,20.0 C 18.8,20.0 20.6,18.2 20.6,15.9 C 20.6,13.8 19.0,12.0 16.9,11.8 C 16.2,8.9 13.6,6.8 10.5,6.8 C 7.0,6.8 4.2,9.5 3.9,12.9 C 2.3,13.4 1.2,14.8 1.2,16.6 C 1.2,18.5 3.2,20.0 5.8,20.0 Z"
+                                                  Opacity="0.96">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#F2F6FB" Offset="0" />
+                                                        <GradientStop Color="#CED9E6" Offset="0.65" />
+                                                        <GradientStop Color="#A8B7C9" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                        </Canvas>
+
+                                        <!-- Cloudy: dual-layered soft Apple Weather clouds -->
+                                        <Canvas x:Name="WeatherIconCloudy" Width="24" Height="24" Visibility="Visible">
+                                            <Path Data="M 9.6,15.2 L 18.6,15.2 C 20.6,15.2 22.2,13.7 22.2,11.7 C 22.2,9.9 20.9,8.4 19.1,8.2 C 18.5,5.8 16.4,4.2 13.8,4.2 C 11.0,4.2 8.7,6.3 8.4,9.0 C 7.0,9.4 6.1,10.6 6.1,12.1 C 6.1,13.8 7.6,15.2 9.6,15.2 Z"
+                                                  Opacity="0.78">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#BAC7D6" Offset="0" />
+                                                        <GradientStop Color="#8B99AA" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                            <Path Data="M 5.6,19.8 L 16.2,19.8 C 18.6,19.8 20.4,18.0 20.4,15.7 C 20.4,13.6 18.8,11.8 16.7,11.6 C 16.0,8.8 13.4,6.8 10.3,6.8 C 6.9,6.8 4.1,9.4 3.8,12.8 C 2.2,13.3 1.2,14.7 1.2,16.5 C 1.2,18.4 3.1,19.8 5.6,19.8 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#F8FBFF" Offset="0" />
+                                                        <GradientStop Color="#D7E1EC" Offset="0.65" />
+                                                        <GradientStop Color="#B3C1D1" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                        </Canvas>
+
+                                        <!-- Fog: frosted cloud with soft horizontal mist bars -->
+                                        <Canvas x:Name="WeatherIconFog" Width="24" Height="24" Visibility="Collapsed">
+                                            <Path Data="M 6.0,14.0 L 17.6,14.0 C 19.6,14.0 21.2,12.5 21.2,10.5 C 21.2,8.7 19.8,7.2 18.0,7.0 C 17.3,4.6 15.1,3.0 12.4,3.0 C 9.4,3.0 6.9,5.2 6.6,8.1 C 5.1,8.5 4.0,9.8 4.0,11.4 C 4.0,12.9 4.9,14.0 6.0,14.0 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#EEF3F9" Offset="0" />
+                                                        <GradientStop Color="#B8C5D4" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                            <Path Data="M 3.8,17.2 L 20.2,17.2" Stroke="#CFD9E5" StrokeThickness="2.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.75" />
+                                            <Path Data="M 6.4,20.4 L 17.6,20.4" Stroke="#B5C3D2" StrokeThickness="2.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0.52" />
+                                        </Canvas>
+
+                                        <!-- Rain: cool shaded cloud with sky-blue rain droplets -->
+                                        <Canvas x:Name="WeatherIconRain" Width="24" Height="24" Visibility="Collapsed">
+                                            <Path Data="M 6.0,14.8 L 17.6,14.8 C 19.6,14.8 21.2,13.2 21.2,11.2 C 21.2,9.3 19.8,7.8 18.0,7.6 C 17.3,5.0 15.0,3.2 12.1,3.2 C 9.0,3.2 6.4,5.5 6.1,8.6 C 4.5,9.0 3.2,10.4 3.2,12.0 C 3.2,13.6 4.4,14.8 6.0,14.8 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#E8EFF7" Offset="0" />
+                                                        <GradientStop Color="#A8B6C6" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                            <Path Data="M 7.8,17.4 L 6.6,20.8 M 12.2,17.4 L 11.0,20.8 M 16.6,17.4 L 15.4,20.8"
+                                                  Stroke="#5EB8FF" StrokeThickness="2.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        </Canvas>
+
+                                        <!-- Heavy Rain: deeper storm cloud with 4 rich blue rain streaks -->
+                                        <Canvas x:Name="WeatherIconHeavyRain" Width="24" Height="24" Visibility="Collapsed">
+                                            <Path Data="M 6.0,14.2 L 17.6,14.2 C 19.6,14.2 21.2,12.6 21.2,10.6 C 21.2,8.7 19.8,7.2 18.0,7.0 C 17.3,4.4 15.0,2.6 12.1,2.6 C 9.0,2.6 6.4,4.9 6.1,8.0 C 4.5,8.4 3.2,9.8 3.2,11.4 C 3.2,13.0 4.4,14.2 6.0,14.2 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#D7E0EB" Offset="0" />
+                                                        <GradientStop Color="#8998AA" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                            <Path Data="M 6.8,16.8 L 5.2,21.2 M 10.6,16.8 L 9.0,21.2 M 14.4,16.8 L 12.8,21.2 M 18.2,16.8 L 16.6,21.2"
+                                                  Stroke="#47A8FF" StrokeThickness="1.95" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        </Canvas>
+
+                                        <!-- Snow: crisp icy cloud with soft pale-blue snow crystals -->
+                                        <Canvas x:Name="WeatherIconSnow" Width="24" Height="24" Visibility="Collapsed">
+                                            <Path Data="M 6.0,14.6 L 17.6,14.6 C 19.6,14.6 21.2,13.0 21.2,11.0 C 21.2,9.1 19.8,7.6 18.0,7.4 C 17.3,4.8 15.0,3.0 12.1,3.0 C 9.0,3.0 6.4,5.3 6.1,8.4 C 4.5,8.8 3.2,10.2 3.2,11.8 C 3.2,13.4 4.4,14.6 6.0,14.6 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#F4F9FF" Offset="0" />
+                                                        <GradientStop Color="#C2D2E3" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                            <Ellipse Canvas.Left="6.2" Canvas.Top="17.2" Width="2.8" Height="2.8" Fill="#E3F2FD" />
+                                            <Ellipse Canvas.Left="10.8" Canvas.Top="19.0" Width="2.8" Height="2.8" Fill="#BBDEFB" />
+                                            <Ellipse Canvas.Left="15.4" Canvas.Top="17.2" Width="2.8" Height="2.8" Fill="#E3F2FD" />
+                                        </Canvas>
+
+                                        <!-- Thunderstorm: deep storm cloud with golden lightning bolt -->
+                                        <Canvas x:Name="WeatherIconThunderstorm" Width="24" Height="24" Visibility="Collapsed">
+                                            <Path Data="M 6.0,14.2 L 17.6,14.2 C 19.6,14.2 21.2,12.6 21.2,10.6 C 21.2,8.7 19.8,7.2 18.0,7.0 C 17.3,4.4 15.0,2.6 12.1,2.6 C 9.0,2.6 6.4,4.9 6.1,8.0 C 4.5,8.4 3.2,9.8 3.2,11.4 C 3.2,13.0 4.4,14.2 6.0,14.2 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#CFD8E3" Offset="0" />
+                                                        <GradientStop Color="#7B8B9D" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                            <Path Data="M 13.4,13.6 L 9.4,18.2 L 12.5,18.2 L 10.6,22.4 L 15.6,16.8 L 12.6,16.8 Z">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.7,1">
+                                                        <GradientStop Color="#FFF18F" Offset="0" />
+                                                        <GradientStop Color="#FFB72B" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                        </Canvas>
+                                    </Grid>
+                                </Viewbox>
+                                <TextBlock x:Name="IdleWeatherTempBlock"
+                                           Text="{Binding IdleWeatherTemperature}"
+                                           FontSize="15" FontWeight="SemiBold"
+                                           LineHeight="18" LineStackingStrategy="BlockLineHeight"
+                                           CharacterSpacing="-20"
+                                           Typography.NumeralAlignment="Tabular"
                                            Foreground="{ThemeResource PrimaryText}"
-                                           Opacity="0.72"
-                                           TextTrimming="CharacterEllipsis"
-                                           MaxWidth="72" />
+                                           VerticalAlignment="Center" />
                             </StackPanel>
-                        </StackPanel>
+                        </Grid>
 
                         <StackPanel x:Name="IdleBrandPanel"
                                     Orientation="Horizontal"
                                     Spacing="6"
+                                    HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Visibility="{Binding IdleBrandVisibility}">
                             <Border x:Name="IdleBrandIconBorder" Width="12" Height="12" CornerRadius="3">
@@ -2018,29 +2122,24 @@
                                     IsHitTestVisible="False" />
                         </Grid>
 
-                        <!-- Panel 4: Opt-In Developer Workspace (Git & GitHub Live Control Deck) -->
-                        <Grid x:Name="DevExpandedPanel" Visibility="Collapsed" Margin="4,0">
+                        <!-- Panel 4: Opt-In Developer Workspace (Git & GitHub Live Control Deck — borderless hairline UI) -->
+                        <Grid x:Name="DevExpandedPanel" Visibility="Collapsed" Margin="6,2,6,0">
                             <!-- Empty State when no local or GitHub repo is configured yet -->
-                            <Border Visibility="{Binding DevRepoEmptyVisibility}"
-                                    MinHeight="154"
-                                    CornerRadius="18"
-                                    BorderThickness="1"
-                                    BorderBrush="{ThemeResource ShelfCardBorder}"
-                                    Background="{ThemeResource ShelfSurfaceSubtle}"
-                                    VerticalAlignment="Center">
-                                <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Center" Spacing="6" Padding="14,10">
-                                    <Grid Width="42" Height="42" HorizontalAlignment="Center">
-                                        <Ellipse Width="40" Height="40" Fill="{ThemeResource ShelfCardBackground}" Stroke="{ThemeResource ShelfCardBorder}" StrokeThickness="1" />
-                                        <Viewbox Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid Visibility="{Binding DevRepoEmptyVisibility}"
+                                  MinHeight="152"
+                                  VerticalAlignment="Center">
+                                <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Center" Spacing="7" Padding="10,6">
+                                    <Grid Width="38" Height="38" HorizontalAlignment="Center">
+                                        <Ellipse Width="36" Height="36" Fill="{ThemeResource PillControlBackground}" />
+                                        <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Canvas Width="16" Height="16">
                                                 <Path Data="M 8,0 C 3.58,0 0,3.58 0,8 C 0,11.54 2.29,14.53 5.47,15.59 C 5.87,15.66 6.02,15.42 6.02,15.21 C 6.02,15.02 6.01,14.39 6.01,13.72 C 4.0,14.09 3.48,13.23 3.32,12.78 C 3.23,12.55 2.84,11.84 2.5,11.65 C 2.22,11.5 1.82,11.13 2.49,11.12 C 3.12,11.11 3.57,11.7 3.72,11.94 C 4.44,13.15 5.59,12.81 6.05,12.6 C 6.12,12.08 6.33,11.73 6.56,11.53 C 4.78,11.33 2.92,10.64 2.92,7.58 C 2.92,6.71 3.23,5.99 3.74,5.43 C 3.66,5.23 3.38,4.41 3.82,3.31 C 3.82,3.31 4.49,3.1 6.02,4.13 C 6.66,3.95 7.34,3.86 8.02,3.86 C 8.7,3.86 9.38,3.95 10.02,4.13 C 11.55,3.09 12.22,3.31 12.22,3.31 C 12.66,4.41 12.38,5.23 12.3,5.43 C 12.81,5.99 13.12,6.7 13.12,7.58 C 13.12,10.65 11.25,11.33 9.47,11.53 C 9.76,11.78 10.01,12.26 10.01,13.01 C 10.01,14.08 10.0,14.94 10.0,15.21 C 10.0,15.42 10.15,15.67 10.55,15.59 C 13.71,14.53 16,11.53 16,8 C 16,3.58 12.42,0 8,0 Z"
                                                       Fill="{ThemeResource PrimaryText}" />
                                             </Canvas>
                                         </Viewbox>
-                                        <Border Width="16" Height="16" CornerRadius="8" Background="#FF2DA44E"
-                                                BorderBrush="{ThemeResource IslandSolidSurface}" BorderThickness="1.5"
+                                        <Border Width="14" Height="14" CornerRadius="7" Background="#FF2DA44E"
                                                 HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                                            <Viewbox Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Viewbox Width="8" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Canvas Width="24" Height="24">
                                                     <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="#FFFFFFFF" StrokeThickness="2.4" />
                                                     <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="#FFFFFFFF" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
@@ -2057,194 +2156,160 @@
                                     <TextBlock Text="{Binding X_Isl_DevSummary, Source={StaticResource Loc}}"
                                                FontSize="10" Foreground="{ThemeResource SecondaryText}"
                                                TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="296" />
-                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" Margin="0,3,0,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,2,0,0">
                                         <Button Style="{StaticResource IslandButtonStyle}"
                                                 Height="26" CornerRadius="13" MinWidth="0"
-                                                HorizontalAlignment="Center"
-                                                Background="{ThemeResource ShelfActionButtonBackground}"
-                                                BorderBrush="{ThemeResource ShelfActionButtonBorder}"
-                                                BorderThickness="1"
+                                                Background="{ThemeResource PillControlBackground}"
                                                 Click="OnSettingsClick"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 AutomationProperties.Name="{Binding X_Isl_DevSettingsAuto, Source={StaticResource Loc}}">
-                                            <StackPanel Orientation="Horizontal" Spacing="5" Margin="10,0" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="5" Margin="11,0" VerticalAlignment="Center">
                                                 <FontIcon Glyph="&#xE713;" FontSize="10.5" Foreground="{ThemeResource PrimaryText}" />
                                                 <TextBlock Text="{Binding X_Isl_DevAddBtn, Source={StaticResource Loc}}" FontSize="10.5" FontWeight="Medium" Foreground="{ThemeResource PrimaryText}" />
                                             </StackPanel>
                                         </Button>
                                         <Button Style="{StaticResource IslandButtonStyle}"
                                                 Height="26" CornerRadius="13" MinWidth="0"
-                                                HorizontalAlignment="Center"
-                                                Background="{ThemeResource PillControlBackground}"
-                                                BorderBrush="{ThemeResource ShelfCardBorder}"
-                                                BorderThickness="1"
+                                                Background="Transparent"
                                                 Command="{Binding ToggleDevGuideCommand}"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 ToolTipService.ToolTip="{Binding X_Isl_DevGuideTipLong, Source={StaticResource Loc}}"
                                                 AutomationProperties.Name="{Binding X_Isl_GuideAuto, Source={StaticResource Loc}}">
-                                            <StackPanel Orientation="Horizontal" Spacing="4" Margin="9,0" VerticalAlignment="Center">
-                                                <FontIcon Glyph="&#xE897;" FontSize="10" Foreground="{ThemeResource PrimaryText}" />
-                                                <TextBlock Text="{Binding X_Set_HowItWorks, Source={StaticResource Loc}}" FontSize="10" FontWeight="Medium" Foreground="{ThemeResource PrimaryText}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="4" Margin="8,0" VerticalAlignment="Center">
+                                                <FontIcon Glyph="&#xE897;" FontSize="10" Foreground="{ThemeResource SecondaryText}" />
+                                                <TextBlock Text="{Binding X_Set_HowItWorks, Source={StaticResource Loc}}" FontSize="10" FontWeight="Medium" Foreground="{ThemeResource SecondaryText}" />
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
                                 </StackPanel>
-                            </Border>
+                            </Grid>
 
-                            <!-- Quick Interactive Usage Guide Card (clean 2x2 scannable tiles, zero clipping) -->
-                            <Border Visibility="{Binding DevGuideOverlayVisibility}"
-                                    Height="168"
-                                    CornerRadius="16"
-                                    BorderThickness="1"
-                                    BorderBrush="{ThemeResource ShelfCardBorder}"
-                                    Background="{ThemeResource ShelfSurfaceSubtle}"
-                                    Padding="10,8"
-                                    VerticalAlignment="Center">
-                                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
-                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                        <FontIcon Glyph="&#xE897;" FontSize="10.5" Foreground="{ThemeResource PrimaryText}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding X_Isl_DevGuideTitle, Source={StaticResource Loc}}" FontSize="11.5" FontWeight="SemiBold"
-                                                   Foreground="{ThemeResource PrimaryText}" VerticalAlignment="Center" />
+                            <!-- Quick Interactive Usage Guide (clean borderless 2x2 layout, no boxy card-in-card) -->
+                            <Grid Visibility="{Binding DevGuideOverlayVisibility}"
+                                  Height="164"
+                                  Padding="4,4"
+                                  VerticalAlignment="Center"
+                                  RowDefinitions="Auto,*,Auto"
+                                  RowSpacing="8">
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE897;" FontSize="10.5" Foreground="{ThemeResource SecondaryText}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding X_Isl_DevGuideTitle, Source={StaticResource Loc}}" FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{ThemeResource PrimaryText}" VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <Grid Grid.Row="1" ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="14" RowSpacing="8" Margin="4,0">
+                                    <!-- Step 1 -->
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Viewbox Width="9.5" Height="9.5" VerticalAlignment="Center">
+                                                <Canvas Width="24" Height="24">
+                                                    <Line X1="6" Y1="3" X2="6" Y2="15" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                    <Ellipse Canvas.Left="15" Canvas.Top="3" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" />
+                                                    <Ellipse Canvas.Left="3" Canvas.Top="15" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" />
+                                                    <Path Data="M 18,9 A 9,9 0 0 1 9,18" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Text="{Binding X_Isl_DevStep1T, Source={StaticResource Loc}}" FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding X_Isl_DevStep1D, Source={StaticResource Loc}}" FontSize="9.5" Foreground="{ThemeResource SecondaryText}"
+                                                   TextTrimming="CharacterEllipsis" MaxLines="1" />
                                     </StackPanel>
 
-                                    <Grid Grid.Row="1" ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="6" RowSpacing="6">
-                                        <!-- Tile 1: Connect -->
-                                        <Border Grid.Row="0" Grid.Column="0"
-                                                Background="{ThemeResource PillControlBackground}"
-                                                BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                CornerRadius="9" Padding="8,5">
-                                            <StackPanel Spacing="1.5" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <Viewbox Width="9.5" Height="9.5" VerticalAlignment="Center">
-                                                        <Canvas Width="24" Height="24">
-                                                            <Line X1="6" Y1="3" X2="6" Y2="15" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                            <Ellipse Canvas.Left="15" Canvas.Top="3" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" />
-                                                            <Ellipse Canvas.Left="3" Canvas.Top="15" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" />
-                                                            <Path Data="M 18,9 A 9,9 0 0 1 9,18" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                        </Canvas>
-                                                    </Viewbox>
-                                                    <TextBlock Text="{Binding X_Isl_DevStep1T, Source={StaticResource Loc}}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
-                                                </StackPanel>
-                                                <TextBlock Text="{Binding X_Isl_DevStep1D, Source={StaticResource Loc}}" FontSize="9" Foreground="{ThemeResource SecondaryText}"
-                                                           TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                            </StackPanel>
-                                        </Border>
+                                    <!-- Step 2 -->
+                                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Viewbox Width="10.5" Height="10.5" VerticalAlignment="Center">
+                                                <Canvas Width="24" Height="24">
+                                                    <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" />
+                                                    <Line X1="2" Y1="12" X2="9" Y2="12" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                    <Line X1="15" Y1="12" X2="22" Y2="12" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Text="{Binding X_Isl_DevStep2T, Source={StaticResource Loc}}" FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding X_Isl_DevStep2D, Source={StaticResource Loc}}" FontSize="9.5" Foreground="{ThemeResource SecondaryText}"
+                                                   TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                    </StackPanel>
 
-                                        <!-- Tile 2: Monitor -->
-                                        <Border Grid.Row="0" Grid.Column="1"
-                                                Background="{ThemeResource PillControlBackground}"
-                                                BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                CornerRadius="9" Padding="8,5">
-                                            <StackPanel Spacing="1.5" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <Viewbox Width="10.5" Height="10.5" VerticalAlignment="Center">
-                                                        <Canvas Width="24" Height="24">
-                                                            <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" />
-                                                            <Line X1="2" Y1="12" X2="9" Y2="12" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                            <Line X1="15" Y1="12" X2="22" Y2="12" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                        </Canvas>
-                                                    </Viewbox>
-                                                    <TextBlock Text="{Binding X_Isl_DevStep2T, Source={StaticResource Loc}}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
-                                                </StackPanel>
-                                                <TextBlock Text="{Binding X_Isl_DevStep2D, Source={StaticResource Loc}}" FontSize="9" Foreground="{ThemeResource SecondaryText}"
-                                                           TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                            </StackPanel>
-                                        </Border>
+                                    <!-- Step 3 -->
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Viewbox Width="9.5" Height="9.5" VerticalAlignment="Center">
+                                                <Canvas Width="24" Height="24">
+                                                    <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="#FF2DA44E" StrokeThickness="2.5" />
+                                                    <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="#FF2DA44E" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                    <Ellipse Canvas.Left="15" Canvas.Top="15" Width="6" Height="6" Stroke="#FF2DA44E" StrokeThickness="2.5" />
+                                                    <Path Data="M 13,6 L 16,6 A 2,2 0 0 1 18,8 L 18,15" Stroke="#FF2DA44E" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Text="{Binding X_Isl_DevStep3T, Source={StaticResource Loc}}" FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding X_Isl_DevStep3D, Source={StaticResource Loc}}" FontSize="9.5" Foreground="{ThemeResource SecondaryText}"
+                                                   TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                    </StackPanel>
 
-                                        <!-- Tile 3: Sync & PR -->
-                                        <Border Grid.Row="1" Grid.Column="0"
-                                                Background="{ThemeResource PillControlBackground}"
-                                                BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                CornerRadius="9" Padding="8,5">
-                                            <StackPanel Spacing="1.5" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <Viewbox Width="9.5" Height="9.5" VerticalAlignment="Center">
-                                                        <Canvas Width="24" Height="24">
-                                                            <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="#FF2DA44E" StrokeThickness="2.5" />
-                                                            <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="#FF2DA44E" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                            <Ellipse Canvas.Left="15" Canvas.Top="15" Width="6" Height="6" Stroke="#FF2DA44E" StrokeThickness="2.5" />
-                                                            <Path Data="M 13,6 L 16,6 A 2,2 0 0 1 18,8 L 18,15" Stroke="#FF2DA44E" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                        </Canvas>
-                                                    </Viewbox>
-                                                    <TextBlock Text="{Binding X_Isl_DevStep3T, Source={StaticResource Loc}}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
-                                                </StackPanel>
-                                                <TextBlock Text="{Binding X_Isl_DevStep3D, Source={StaticResource Loc}}" FontSize="9" Foreground="{ThemeResource SecondaryText}"
-                                                           TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                            </StackPanel>
-                                        </Border>
-
-                                        <!-- Tile 4: Merge -->
-                                        <Border Grid.Row="1" Grid.Column="1"
-                                                Background="{ThemeResource PillControlBackground}"
-                                                BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                CornerRadius="9" Padding="8,5">
-                                            <StackPanel Spacing="1.5" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <Viewbox Width="9.5" Height="9.5" VerticalAlignment="Center">
-                                                        <Canvas Width="24" Height="24">
-                                                            <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" />
-                                                            <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                            <Ellipse Canvas.Left="15" Canvas.Top="15" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" />
-                                                            <Path Data="M 18,15 C 18,10.5 14.5,6 9,6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                        </Canvas>
-                                                    </Viewbox>
-                                                    <TextBlock Text="{Binding X_Isl_DevStep4T, Source={StaticResource Loc}}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
-                                                </StackPanel>
-                                                <TextBlock Text="{Binding X_Isl_DevStep4D, Source={StaticResource Loc}}" FontSize="9" Foreground="{ThemeResource SecondaryText}"
-                                                           TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                            </StackPanel>
-                                        </Border>
-                                    </Grid>
-
-                                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                        <Button Style="{StaticResource IslandButtonStyle}"
-                                                Height="24" CornerRadius="12" MinWidth="0"
-                                                Background="{ThemeResource ShelfActionButtonBackground}"
-                                                BorderBrush="{ThemeResource ShelfActionButtonBorder}" BorderThickness="1"
-                                                Command="{Binding ToggleDevGuideCommand}"
-                                                PointerPressed="OnButtonPointerPressed"
-                                                PointerReleased="OnButtonPointerReleased">
-                                            <TextBlock Text="{Binding X_Isl_GotIt, Source={StaticResource Loc}}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" Margin="10,0" />
-                                        </Button>
-                                        <Button Style="{StaticResource IslandButtonStyle}"
-                                                Height="24" CornerRadius="12" MinWidth="0"
-                                                Background="{ThemeResource PillControlBackground}"
-                                                BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                Click="OnSettingsClick"
-                                                PointerPressed="OnButtonPointerPressed"
-                                                PointerReleased="OnButtonPointerReleased">
-                                            <TextBlock Text="{Binding X_Isl_SettingsDetail, Source={StaticResource Loc}}" FontSize="10" FontWeight="Medium" Foreground="{ThemeResource PrimaryText}" Margin="10,0" />
-                                        </Button>
+                                    <!-- Step 4 -->
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <Viewbox Width="9.5" Height="9.5" VerticalAlignment="Center">
+                                                <Canvas Width="24" Height="24">
+                                                    <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" />
+                                                    <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                    <Ellipse Canvas.Left="15" Canvas.Top="15" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" />
+                                                    <Path Data="M 18,15 C 18,10.5 14.5,6 9,6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Text="{Binding X_Isl_DevStep4T, Source={StaticResource Loc}}" FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding X_Isl_DevStep4D, Source={StaticResource Loc}}" FontSize="9.5" Foreground="{ThemeResource SecondaryText}"
+                                                   TextTrimming="CharacterEllipsis" MaxLines="1" />
                                     </StackPanel>
                                 </Grid>
-                            </Border>
 
-                            <!-- Active Developer Repo Deck -->
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <Button Style="{StaticResource IslandButtonStyle}"
+                                            Height="24" CornerRadius="12" MinWidth="0"
+                                            Background="{ThemeResource PillControlBackground}"
+                                            Command="{Binding ToggleDevGuideCommand}"
+                                            PointerPressed="OnButtonPointerPressed"
+                                            PointerReleased="OnButtonPointerReleased">
+                                        <TextBlock Text="{Binding X_Isl_GotIt, Source={StaticResource Loc}}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" Margin="12,0" />
+                                    </Button>
+                                    <Button Style="{StaticResource IslandButtonStyle}"
+                                            Height="24" CornerRadius="12" MinWidth="0"
+                                            Background="Transparent"
+                                            Click="OnSettingsClick"
+                                            PointerPressed="OnButtonPointerPressed"
+                                            PointerReleased="OnButtonPointerReleased">
+                                        <TextBlock Text="{Binding X_Isl_SettingsDetail, Source={StaticResource Loc}}" FontSize="10" FontWeight="Medium" Foreground="{ThemeResource SecondaryText}" Margin="8,0" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Active Developer Repo Deck (borderless, hairline-separated native controls) -->
                             <Grid Visibility="{Binding DevRepoPopulatedVisibility}"
-                                  RowDefinitions="Auto,Auto,*"
-                                  RowSpacing="5">
-                                <!-- Row 0: Repo Switcher + Git Branch Pill + Dirty Summary + Action Strip -->
+                                  RowDefinitions="Auto,Auto,Auto,Auto,*"
+                                  RowSpacing="6">
+                                <!-- Row 0: Branch Pill + Dirty Count + Ghost Icon Action Strip -->
                                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                                     <Grid Grid.Column="0" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="4" VerticalAlignment="Center">
                                         <Button Grid.Column="0"
                                                 Style="{StaticResource IslandButtonStyle}"
                                                 Visibility="{Binding DevRepoSwitcherVisibility}"
-                                                Width="22" Height="22" CornerRadius="11" MinWidth="0" Padding="0"
-                                                Background="{ThemeResource PillControlBackground}"
+                                                Width="20" Height="20" CornerRadius="10" MinWidth="0" Padding="0"
+                                                Background="Transparent"
                                                 Command="{Binding PreviousDevRepoCommand}"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 ToolTipService.ToolTip="{Binding X_Isl_PrevRepo, Source={StaticResource Loc}}">
-                                            <FontIcon Glyph="&#xE76B;" FontSize="9" Foreground="{ThemeResource PrimaryText}" />
+                                            <FontIcon Glyph="&#xE76B;" FontSize="9" Foreground="{ThemeResource SecondaryText}" />
                                         </Button>
                                         <Border Grid.Column="1" Background="{ThemeResource PillControlBackground}"
-                                                BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                CornerRadius="11" Padding="8,3" MaxWidth="138">
-                                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                <!-- Git Branch Vector -->
-                                                <Viewbox Width="10.5" Height="10.5" VerticalAlignment="Center">
+                                                CornerRadius="10" Padding="8,3" MaxWidth="142">
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" VerticalAlignment="Center">
+                                                <Viewbox Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center">
                                                     <Canvas Width="24" Height="24">
                                                         <Line X1="6" Y1="3" X2="6" Y2="15" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                                                         <Ellipse Canvas.Left="15" Canvas.Top="3" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" />
@@ -2252,172 +2317,170 @@
                                                         <Path Data="M 18,9 A 9,9 0 0 1 9,18" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                                                     </Canvas>
                                                 </Viewbox>
-                                                <TextBlock Text="{Binding DevBranchLabel}" FontSize="10.5" FontWeight="SemiBold"
-                                                           Foreground="{ThemeResource PrimaryText}" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                            </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding DevBranchLabel}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource PrimaryText}" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                                            </Grid>
                                         </Border>
                                         <Button Grid.Column="2"
                                                 Style="{StaticResource IslandButtonStyle}"
                                                 Visibility="{Binding DevRepoSwitcherVisibility}"
-                                                Width="22" Height="22" CornerRadius="11" MinWidth="0" Padding="0"
-                                                Background="{ThemeResource PillControlBackground}"
+                                                Width="20" Height="20" CornerRadius="10" MinWidth="0" Padding="0"
+                                                Background="Transparent"
                                                 Command="{Binding NextDevRepoCommand}"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 ToolTipService.ToolTip="{Binding X_Isl_NextRepo, Source={StaticResource Loc}}">
-                                            <FontIcon Glyph="&#xE76C;" FontSize="9" Foreground="{ThemeResource PrimaryText}" />
+                                            <FontIcon Glyph="&#xE76C;" FontSize="9" Foreground="{ThemeResource SecondaryText}" />
                                         </Button>
-                                        <TextBlock Grid.Column="3" Text="{Binding DevDirtySummary}" FontSize="10" FontWeight="Medium"
+                                        <TextBlock Grid.Column="3" Text="{Binding DevDirtySummary}" FontSize="10.5" FontWeight="Normal"
                                                    Foreground="{ThemeResource SecondaryText}" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis" MaxLines="1" Margin="2,0,0,0" />
+                                                   TextTrimming="CharacterEllipsis" MaxLines="1" Margin="4,0,0,0" />
                                     </Grid>
 
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                    <!-- Restrained Ghost Icon Strip (no heavy circular pill clutter) -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                                         <Button Style="{StaticResource IslandButtonStyle}"
-                                                Width="24" Height="24" CornerRadius="12" MinWidth="0" Padding="0"
-                                                Background="{ThemeResource PillControlBackground}"
-                                                Command="{Binding ToggleDevGuideCommand}"
-                                                PointerPressed="OnButtonPointerPressed"
-                                                PointerReleased="OnButtonPointerReleased"
-                                                ToolTipService.ToolTip="{Binding X_Isl_GuideQ, Source={StaticResource Loc}}">
-                                            <FontIcon Glyph="&#xE897;" FontSize="9.5" Foreground="{ThemeResource SecondaryText}" />
-                                        </Button>
-                                        <Button Style="{StaticResource IslandButtonStyle}"
-                                                Width="24" Height="24" CornerRadius="12" MinWidth="0" Padding="0"
-                                                Background="{ThemeResource PillControlBackground}"
+                                                Width="24" Height="24" CornerRadius="8" MinWidth="0" Padding="0"
+                                                Background="Transparent"
                                                 Command="{Binding RefreshDeveloperCommand}"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 ToolTipService.ToolTip="{Binding X_Isl_DevRefresh, Source={StaticResource Loc}}">
-                                            <FontIcon Glyph="&#xE72C;" FontSize="10" Foreground="{ThemeResource PrimaryText}" />
+                                            <FontIcon Glyph="&#xE72C;" FontSize="10.5" Foreground="{ThemeResource SecondaryText}" />
                                         </Button>
                                         <Button Style="{StaticResource IslandButtonStyle}"
                                                 Visibility="{Binding DevLocalActionsVisibility}"
-                                                Width="24" Height="24" CornerRadius="12" MinWidth="0" Padding="0"
-                                                Background="{ThemeResource PillControlBackground}"
+                                                Width="24" Height="24" CornerRadius="8" MinWidth="0" Padding="0"
+                                                Background="Transparent"
                                                 Command="{Binding OpenDevRepoTerminalCommand}"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 ToolTipService.ToolTip="{Binding X_Isl_Terminal, Source={StaticResource Loc}}">
-                                            <FontIcon Glyph="&#xE756;" FontSize="10" Foreground="{ThemeResource PrimaryText}" />
+                                            <FontIcon Glyph="&#xE756;" FontSize="10.5" Foreground="{ThemeResource SecondaryText}" />
                                         </Button>
                                         <Button Style="{StaticResource IslandButtonStyle}"
                                                 Visibility="{Binding DevLocalActionsVisibility}"
-                                                Width="24" Height="24" CornerRadius="12" MinWidth="0" Padding="0"
-                                                Background="{ThemeResource PillControlBackground}"
+                                                Width="24" Height="24" CornerRadius="8" MinWidth="0" Padding="0"
+                                                Background="Transparent"
                                                 Command="{Binding OpenDevRepoVsCodeCommand}"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 ToolTipService.ToolTip="{Binding X_Isl_VsCode, Source={StaticResource Loc}}">
-                                            <FontIcon Glyph="&#xE943;" FontSize="10" Foreground="{ThemeResource PrimaryText}" />
+                                            <FontIcon Glyph="&#xE943;" FontSize="10.5" Foreground="{ThemeResource SecondaryText}" />
                                         </Button>
                                         <Button Style="{StaticResource IslandButtonStyle}"
                                                 Visibility="{Binding DevGitHubActionsVisibility}"
-                                                Width="24" Height="24" CornerRadius="12" MinWidth="0" Padding="0"
-                                                Background="{ThemeResource PillControlBackground}"
+                                                Width="24" Height="24" CornerRadius="8" MinWidth="0" Padding="0"
+                                                Background="Transparent"
                                                 Command="{Binding OpenDevGitHubCommand}"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 ToolTipService.ToolTip="{Binding X_Isl_GitHub, Source={StaticResource Loc}}">
-                                            <!-- Authentic GitHub Octocat Mark -->
                                             <Viewbox Width="11.5" Height="11.5" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Canvas Width="16" Height="16">
                                                     <Path Data="M 8,0 C 3.58,0 0,3.58 0,8 C 0,11.54 2.29,14.53 5.47,15.59 C 5.87,15.66 6.02,15.42 6.02,15.21 C 6.02,15.02 6.01,14.39 6.01,13.72 C 4.0,14.09 3.48,13.23 3.32,12.78 C 3.23,12.55 2.84,11.84 2.5,11.65 C 2.22,11.5 1.82,11.13 2.49,11.12 C 3.12,11.11 3.57,11.7 3.72,11.94 C 4.44,13.15 5.59,12.81 6.05,12.6 C 6.12,12.08 6.33,11.73 6.56,11.53 C 4.78,11.33 2.92,10.64 2.92,7.58 C 2.92,6.71 3.23,5.99 3.74,5.43 C 3.66,5.23 3.38,4.41 3.82,3.31 C 3.82,3.31 4.49,3.1 6.02,4.13 C 6.66,3.95 7.34,3.86 8.02,3.86 C 8.7,3.86 9.38,3.95 10.02,4.13 C 11.55,3.09 12.22,3.31 12.22,3.31 C 12.66,4.41 12.38,5.23 12.3,5.43 C 12.81,5.99 13.12,6.7 13.12,7.58 C 13.12,10.65 11.25,11.33 9.47,11.53 C 9.76,11.78 10.01,12.26 10.01,13.01 C 10.01,14.08 10.0,14.94 10.0,15.21 C 10.0,15.42 10.15,15.67 10.55,15.59 C 13.71,14.53 16,11.53 16,8 C 16,3.58 12.42,0 8,0 Z"
-                                                          Fill="{ThemeResource PrimaryText}" />
+                                                          Fill="{ThemeResource SecondaryText}" />
                                                 </Canvas>
                                             </Viewbox>
+                                        </Button>
+                                        <Button Style="{StaticResource IslandButtonStyle}"
+                                                Width="22" Height="24" CornerRadius="8" MinWidth="0" Padding="0"
+                                                Background="Transparent"
+                                                Command="{Binding ToggleDevGuideCommand}"
+                                                PointerPressed="OnButtonPointerPressed"
+                                                PointerReleased="OnButtonPointerReleased"
+                                                ToolTipService.ToolTip="{Binding X_Isl_GuideQ, Source={StaticResource Loc}}">
+                                            <FontIcon Glyph="&#xE897;" FontSize="10" Foreground="{ThemeResource SecondaryText}" Opacity="0.7" />
                                         </Button>
                                     </StackPanel>
                                 </Grid>
 
-                                <!-- Row 1: Git Commit Node + SHA Chip + CI Workflow Card -->
-                                <Border Grid.Row="1"
-                                        Background="{ThemeResource ShelfSurfaceSubtle}"
-                                        BorderBrush="{ThemeResource ShelfCardBorder}"
-                                        BorderThickness="1"
-                                        CornerRadius="12"
-                                        Padding="9,6">
-                                    <StackPanel Spacing="4">
-                                        <!-- Commit Row -->
-                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
-                                            <!-- Git Commit Vector -->
-                                            <Viewbox Grid.Column="0" Width="12" Height="12" VerticalAlignment="Center">
-                                                <Canvas Width="24" Height="24">
-                                                    <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="{ThemeResource SecondaryText}" StrokeThickness="2.2" />
-                                                    <Line X1="2" Y1="12" X2="9" Y2="12" Stroke="{ThemeResource SecondaryText}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                    <Line X1="15" Y1="12" X2="22" Y2="12" Stroke="{ThemeResource SecondaryText}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                </Canvas>
-                                            </Viewbox>
-                                            <Button Grid.Column="1"
-                                                    Visibility="{Binding DevCommitShaVisibility}"
-                                                    Style="{StaticResource IslandButtonStyle}"
-                                                    Background="{ThemeResource PillControlBackground}"
-                                                    BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                    CornerRadius="6" Padding="5,1" MinWidth="0" MinHeight="0"
-                                                    Command="{Binding CopyDevCommitShaCommand}"
-                                                    PointerPressed="OnButtonPointerPressed"
-                                                    PointerReleased="OnButtonPointerReleased"
-                                                    ToolTipService.ToolTip="{Binding X_Isl_CopySha, Source={StaticResource Loc}}">
-                                                <TextBlock Text="{Binding DevCommitSha}" FontSize="9.5" FontFamily="Consolas"
-                                                           FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
-                                            </Button>
-                                            <TextBlock Grid.Column="2" Text="{Binding DevCommitSubject}"
-                                                       FontSize="10.5" FontWeight="Medium" Foreground="{ThemeResource PrimaryText}"
-                                                       TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
-                                            <Button Grid.Column="3"
-                                                    Visibility="{Binding DevLocalActionsVisibility}"
-                                                    Style="{StaticResource IslandButtonStyle}"
-                                                    Width="20" Height="20" CornerRadius="10" MinWidth="0" Padding="0"
-                                                    Command="{Binding OpenDevRepoFolderCommand}"
-                                                    PointerPressed="OnButtonPointerPressed"
-                                                    PointerReleased="OnButtonPointerReleased"
-                                                    ToolTipService.ToolTip="{Binding X_Isl_RevealMenu, Source={StaticResource Loc}}">
-                                                <FontIcon Glyph="&#xE8B7;" FontSize="9.5" Foreground="{ThemeResource SecondaryText}" />
-                                            </Button>
-                                        </Grid>
+                                <!-- Subtle Hairline Divider 1 -->
+                                <Border Grid.Row="1" Height="1" Background="{ThemeResource PrimaryText}" Opacity="0.09" Margin="2,0" />
 
-                                        <!-- CI + Git Sync Row -->
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                            <Button Grid.Column="0"
-                                                    Style="{StaticResource IslandButtonStyle}"
-                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                                    Padding="0" MinHeight="0"
-                                                    Command="{Binding OpenDevActionsCommand}"
-                                                    PointerPressed="OnButtonPointerPressed"
-                                                    PointerReleased="OnButtonPointerReleased"
-                                                    ToolTipService.ToolTip="{Binding X_Isl_OpenActions, Source={StaticResource Loc}}">
-                                                <Grid ColumnDefinitions="Auto,*">
-                                                    <FontIcon Grid.Column="0" Glyph="{Binding DevCiStatusGlyph}" FontSize="10.5"
-                                                              Foreground="{Binding DevCiStatusBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding DevCiStatusSummary}"
-                                                               FontSize="10.5" FontWeight="SemiBold"
-                                                               Foreground="{ThemeResource PrimaryText}"
-                                                               TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
-                                                </Grid>
-                                            </Button>
-                                            <Button Grid.Column="1"
-                                                    Visibility="{Binding DevLocalActionsVisibility}"
-                                                    Style="{StaticResource IslandButtonStyle}"
-                                                    Background="{ThemeResource PillControlBackground}"
-                                                    BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                    CornerRadius="8" Padding="9,2" MinWidth="0" MinHeight="0" Margin="0,0,2,0"
-                                                    Command="{Binding GitSyncCommand}"
-                                                    PointerPressed="OnButtonPointerPressed"
-                                                    PointerReleased="OnButtonPointerReleased"
-                                                    ToolTipService.ToolTip="{Binding DevSyncToolTip}">
-                                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                    <FontIcon Glyph="&#xE896;" FontSize="9" Foreground="{ThemeResource PrimaryText}" />
-                                                    <TextBlock Text="{Binding DevSyncButtonLabel}" FontSize="9.5" FontWeight="SemiBold"
-                                                               Foreground="{ThemeResource PrimaryText}" />
-                                                </StackPanel>
-                                            </Button>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
+                                <!-- Row 2: Borderless Commit & CI Telemetry Band -->
+                                <StackPanel Grid.Row="2" Spacing="6" Padding="2,1">
+                                    <!-- Latest Commit Row -->
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="7">
+                                        <Viewbox Grid.Column="0" Width="11.5" Height="11.5" VerticalAlignment="Center">
+                                            <Canvas Width="24" Height="24">
+                                                <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="{ThemeResource SecondaryText}" StrokeThickness="2.2" />
+                                                <Line X1="2" Y1="12" X2="9" Y2="12" Stroke="{ThemeResource SecondaryText}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                <Line X1="15" Y1="12" X2="22" Y2="12" Stroke="{ThemeResource SecondaryText}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <Button Grid.Column="1"
+                                                Visibility="{Binding DevCommitShaVisibility}"
+                                                Style="{StaticResource IslandButtonStyle}"
+                                                Background="{ThemeResource PillControlBackground}"
+                                                CornerRadius="5" Padding="6,1.5" MinWidth="0" MinHeight="0"
+                                                Command="{Binding CopyDevCommitShaCommand}"
+                                                PointerPressed="OnButtonPointerPressed"
+                                                PointerReleased="OnButtonPointerReleased"
+                                                ToolTipService.ToolTip="{Binding X_Isl_CopySha, Source={StaticResource Loc}}">
+                                            <TextBlock Text="{Binding DevCommitSha}" FontSize="9.5" FontFamily="Consolas"
+                                                       FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
+                                        </Button>
+                                        <TextBlock Grid.Column="2" Text="{Binding DevCommitSubject}"
+                                                   FontSize="11" FontWeight="Medium" Foreground="{ThemeResource PrimaryText}"
+                                                   TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                                        <Button Grid.Column="3"
+                                                Visibility="{Binding DevLocalActionsVisibility}"
+                                                Style="{StaticResource IslandButtonStyle}"
+                                                Width="22" Height="22" CornerRadius="7" MinWidth="0" Padding="0"
+                                                Background="Transparent"
+                                                Command="{Binding OpenDevRepoFolderCommand}"
+                                                PointerPressed="OnButtonPointerPressed"
+                                                PointerReleased="OnButtonPointerReleased"
+                                                ToolTipService.ToolTip="{Binding X_Isl_RevealMenu, Source={StaticResource Loc}}">
+                                            <FontIcon Glyph="&#xE8B7;" FontSize="10" Foreground="{ThemeResource SecondaryText}" />
+                                        </Button>
+                                    </Grid>
 
-                                <!-- Row 2: Pull Requests & Merge Section -->
-                                <Grid Grid.Row="2" RowDefinitions="Auto,*">
-                                    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" Margin="2,0,2,3">
+                                    <!-- CI Status + Primary Sync Pill -->
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Button Grid.Column="0"
+                                                Style="{StaticResource IslandButtonStyle}"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                Background="Transparent"
+                                                Padding="0" MinHeight="0"
+                                                Command="{Binding OpenDevActionsCommand}"
+                                                PointerPressed="OnButtonPointerPressed"
+                                                PointerReleased="OnButtonPointerReleased"
+                                                ToolTipService.ToolTip="{Binding X_Isl_OpenActions, Source={StaticResource Loc}}">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <FontIcon Grid.Column="0" Glyph="{Binding DevCiStatusGlyph}" FontSize="11"
+                                                          Foreground="{Binding DevCiStatusBrush}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding DevCiStatusSummary}"
+                                                           FontSize="10.5" FontWeight="Medium"
+                                                           Foreground="{ThemeResource SecondaryText}"
+                                                           TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                        <Button Grid.Column="1"
+                                                Visibility="{Binding DevLocalActionsVisibility}"
+                                                Style="{StaticResource IslandButtonStyle}"
+                                                Background="{ThemeResource PillControlBackground}"
+                                                CornerRadius="11" Padding="10,3" MinWidth="0" MinHeight="22"
+                                                Command="{Binding GitSyncCommand}"
+                                                PointerPressed="OnButtonPointerPressed"
+                                                PointerReleased="OnButtonPointerReleased"
+                                                ToolTipService.ToolTip="{Binding DevSyncToolTip}">
+                                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <FontIcon Glyph="&#xE896;" FontSize="9.5" Foreground="{ThemeResource PrimaryText}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding DevSyncButtonLabel}" FontSize="10" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource PrimaryText}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Subtle Hairline Divider 2 -->
+                                <Border Grid.Row="3" Height="1" Background="{ThemeResource PrimaryText}" Opacity="0.09" Margin="2,0" />
+
+                                <!-- Row 4: Pull Requests & Inline Merge (borderless rows) -->
+                                <Grid Grid.Row="4" RowDefinitions="Auto,*" Padding="2,0">
+                                    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" Margin="0,0,0,4">
                                         <Viewbox Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center">
                                             <Canvas Width="24" Height="24">
                                                 <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="{ThemeResource SecondaryText}" StrokeThickness="2.4" />
@@ -2427,29 +2490,28 @@
                                             </Canvas>
                                         </Viewbox>
                                         <TextBlock Grid.Column="1" Text="{Binding DevPullRequestHeaderLabel}"
-                                                   FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource SecondaryText}"
+                                                   FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="2" Text="{Binding DevStatusNote}"
-                                                   FontSize="9.5" Foreground="{ThemeResource SecondaryText}"
-                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                   FontSize="9.5" Foreground="{ThemeResource SecondaryText}" Opacity="0.8"
+                                                   TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" Margin="2,0,0,0" />
                                         <Button Grid.Column="3"
                                                 Visibility="{Binding DevCanCreatePrVisibility}"
                                                 Style="{StaticResource IslandButtonStyle}"
-                                                Background="{ThemeResource PillControlBackground}"
-                                                BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                CornerRadius="8" Padding="8,2" MinWidth="0" MinHeight="0" Margin="0,0,4,0"
+                                                Background="Transparent"
+                                                CornerRadius="8" Padding="7,2" MinWidth="0" MinHeight="0"
                                                 Command="{Binding CreatePullRequestCommand}"
                                                 PointerPressed="OnButtonPointerPressed"
                                                 PointerReleased="OnButtonPointerReleased"
                                                 ToolTipService.ToolTip="{Binding DevCreatePrToolTip}">
-                                            <TextBlock Text="{Binding X_Isl_NewPr, Source={StaticResource Loc}}" FontSize="9" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
+                                            <TextBlock Text="{Binding X_Isl_NewPr, Source={StaticResource Loc}}" FontSize="9.5" FontWeight="SemiBold" Foreground="{ThemeResource PrimaryText}" />
                                         </Button>
                                     </Grid>
 
                                     <TextBlock Grid.Row="1"
                                                Visibility="{Binding DevNoPullRequestsVisibility}"
                                                Text="{Binding X_Isl_NoOpenPrs, Source={StaticResource Loc}}"
-                                               FontSize="10.5" Foreground="{ThemeResource SecondaryText}"
+                                               FontSize="10.5" Foreground="{ThemeResource SecondaryText}" Opacity="0.6"
                                                VerticalAlignment="Center" HorizontalAlignment="Center" />
 
                                     <ScrollViewer Grid.Row="1"
@@ -2460,70 +2522,66 @@
                                         <ItemsControl ItemsSource="{Binding DevPullRequests}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <StackPanel Spacing="3" />
+                                                    <StackPanel Spacing="2" />
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="{ThemeResource ShelfSurfaceSubtle}"
-                                                            BorderBrush="{ThemeResource ShelfCardBorder}" BorderThickness="1"
-                                                            CornerRadius="8" Padding="4,2">
-                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-                                                            <Button Grid.Column="0"
-                                                                    Style="{StaticResource IslandButtonStyle}"
-                                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                                                    Padding="4,2" MinHeight="22" MinWidth="0"
-                                                                    Tag="{Binding HtmlUrl}"
-                                                                    Click="OnDevPullRequestClick"
-                                                                    PointerPressed="OnButtonPointerPressed"
-                                                                    PointerReleased="OnButtonPointerReleased"
-                                                                    ToolTipService.ToolTip="{Binding MetaLabel}">
-                                                                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="5">
-                                                                    <!-- PR Vector Icon -->
-                                                                    <Viewbox Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center">
-                                                                        <Canvas Width="24" Height="24">
-                                                                            <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="#FF2DA44E" StrokeThickness="2.4" />
-                                                                            <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="#FF2DA44E" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                                            <Ellipse Canvas.Left="15" Canvas.Top="15" Width="6" Height="6" Stroke="#FF2DA44E" StrokeThickness="2.4" />
-                                                                            <Path Data="M 13,6 L 16,6 A 2,2 0 0 1 18,8 L 18,15" Stroke="#FF2DA44E" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                                        </Canvas>
-                                                                    </Viewbox>
-                                                                    <TextBlock Grid.Column="1" Text="{Binding NumberLabel}" FontSize="10" FontWeight="Bold"
-                                                                               Foreground="{ThemeResource PrimaryText}" VerticalAlignment="Center" />
-                                                                    <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="10" FontWeight="Medium"
-                                                                               Foreground="{ThemeResource PrimaryText}" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
-                                                                    <TextBlock Grid.Column="3" Text="{Binding RouteLabel}" FontSize="8.5"
-                                                                               Foreground="{ThemeResource SecondaryText}" TextTrimming="CharacterEllipsis" MaxWidth="76" VerticalAlignment="Center" />
-                                                                </Grid>
-                                                            </Button>
-                                                            <!-- Git Merge Inline Pill Button (2-step arm & confirm when token is stored) -->
-                                                            <Button Grid.Column="1"
-                                                                    Visibility="{Binding MergeButtonVisibility}"
-                                                                    Style="{StaticResource IslandButtonStyle}"
-                                                                    Background="{Binding MergeButtonBackground}"
-                                                                    BorderBrush="{Binding MergeButtonBorderBrush}"
-                                                                    BorderThickness="1"
-                                                                    CornerRadius="7" Padding="6,2" MinHeight="20" MinWidth="0"
-                                                                    Tag="{Binding Number}"
-                                                                    Click="OnDevPullRequestMergeClick"
-                                                                    PointerPressed="OnButtonPointerPressed"
-                                                                    PointerReleased="OnButtonPointerReleased"
-                                                                    ToolTipService.ToolTip="{Binding MergeToolTip}">
-                                                                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                                                                    <Viewbox Width="9.5" Height="9.5" VerticalAlignment="Center">
-                                                                        <Canvas Width="24" Height="24">
-                                                                            <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" />
-                                                                            <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                                            <Ellipse Canvas.Left="15" Canvas.Top="15" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" />
-                                                                            <Path Data="M 18,15 C 18,10.5 14.5,6 9,6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                                                                        </Canvas>
-                                                                    </Viewbox>
-                                                                    <TextBlock Text="{Binding MergeActionLabel}" FontSize="9" FontWeight="SemiBold"
-                                                                               Foreground="{ThemeResource PrimaryText}" VerticalAlignment="Center" />
-                                                                </StackPanel>
-                                                            </Button>
-                                                        </Grid>
-                                                    </Border>
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Padding="0,1">
+                                                        <Button Grid.Column="0"
+                                                                Style="{StaticResource IslandButtonStyle}"
+                                                                Background="Transparent"
+                                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                                CornerRadius="7" Padding="4,3" MinHeight="24" MinWidth="0"
+                                                                Tag="{Binding HtmlUrl}"
+                                                                Click="OnDevPullRequestClick"
+                                                                PointerPressed="OnButtonPointerPressed"
+                                                                PointerReleased="OnButtonPointerReleased"
+                                                                ToolTipService.ToolTip="{Binding MetaLabel}">
+                                                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
+                                                                <Viewbox Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center">
+                                                                    <Canvas Width="24" Height="24">
+                                                                        <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="#FF2DA44E" StrokeThickness="2.4" />
+                                                                        <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="#FF2DA44E" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                                        <Ellipse Canvas.Left="15" Canvas.Top="15" Width="6" Height="6" Stroke="#FF2DA44E" StrokeThickness="2.4" />
+                                                                        <Path Data="M 13,6 L 16,6 A 2,2 0 0 1 18,8 L 18,15" Stroke="#FF2DA44E" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                                    </Canvas>
+                                                                </Viewbox>
+                                                                <TextBlock Grid.Column="1" Text="{Binding NumberLabel}" FontSize="10" FontWeight="SemiBold"
+                                                                           Foreground="{ThemeResource SecondaryText}" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="10.5" FontWeight="Medium"
+                                                                           Foreground="{ThemeResource PrimaryText}" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="3" Text="{Binding RouteLabel}" FontSize="9"
+                                                                           Foreground="{ThemeResource SecondaryText}" Opacity="0.7" TextTrimming="CharacterEllipsis" MaxWidth="76" VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </Button>
+                                                        <!-- Git Merge Inline Pill (2-step arm & confirm when token is stored) -->
+                                                        <Button Grid.Column="1"
+                                                                Visibility="{Binding MergeButtonVisibility}"
+                                                                Style="{StaticResource IslandButtonStyle}"
+                                                                Background="{Binding MergeButtonBackground}"
+                                                                BorderBrush="{Binding MergeButtonBorderBrush}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="8" Padding="7,2" MinHeight="22" MinWidth="0"
+                                                                Tag="{Binding Number}"
+                                                                Click="OnDevPullRequestMergeClick"
+                                                                PointerPressed="OnButtonPointerPressed"
+                                                                PointerReleased="OnButtonPointerReleased"
+                                                                ToolTipService.ToolTip="{Binding MergeToolTip}">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                                                <Viewbox Width="9.5" Height="9.5" VerticalAlignment="Center">
+                                                                    <Canvas Width="24" Height="24">
+                                                                        <Ellipse Canvas.Left="3" Canvas.Top="3" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" />
+                                                                        <Line X1="6" Y1="9" X2="6" Y2="21" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                                        <Ellipse Canvas.Left="15" Canvas.Top="15" Width="6" Height="6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" />
+                                                                        <Path Data="M 18,15 C 18,10.5 14.5,6 9,6" Stroke="{ThemeResource PrimaryText}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                                    </Canvas>
+                                                                </Viewbox>
+                                                                <TextBlock Text="{Binding MergeActionLabel}" FontSize="9.5" FontWeight="SemiBold"
+                                                                           Foreground="{ThemeResource PrimaryText}" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>

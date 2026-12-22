@@ -108,8 +108,8 @@ Medya kontrolleri, senkronize şarkı sözleri, Pomodoro odak sayacı, dosya raf
 
 ### Seçenek 1: Taşınabilir İndirme (Önerilen)
 İki dosya da **%100 bağımsızdır** (.NET 9 ve Windows App SDK çalışma zamanlarını içinde taşır — ek kurulum gerekmez):
-- **Daha küçük indirme (`~93 MB`):** [`Pulse-win-x64.zip`](https://github.com/sandrotonal/pulse/releases/download/v2.6.0/Pulse-win-x64.zip) dosyasını indirip klasöre çıkarın ve `Pulse.exe`'yi çalıştırın.
-- **En basit tek dosya (`~239 MB`):** [`Pulse.exe`](https://github.com/sandrotonal/pulse/releases/download/v2.6.0/Pulse.exe) dosyasını doğrudan indirip çalıştırın — zip açmanız gerekmez.
+- **Daha küçük indirme (`~93 MB`):** [`Pulse-win-x64.zip`](https://github.com/sandrotonal/pulse/releases/latest/download/Pulse-win-x64.zip) dosyasını indirip klasöre çıkarın ve `Pulse.exe`'yi çalıştırın.
+- **En basit tek dosya (`~239 MB`):** [`Pulse.exe`](https://github.com/sandrotonal/pulse/releases/latest/download/Pulse.exe) dosyasını doğrudan indirip çalıştırın — zip açmanız gerekmez.
 
 Uygulamayı kalıcı bir klasöre (ör. `%LOCALAPPDATA%\Programs\Pulse\`) taşıyıp çalıştırın. Dil değiştirmek için Ayarlar sağ üstündeki **`TR | EN`** küre düğmesini veya **Sistem → Dil / Language** ayarını kullanın.
 
