@@ -160,9 +160,12 @@ dotnet publish src/Pulse/Pulse.csproj -c Release -r win-x64 -o ./publish
 
 Pull requests, bug reports, and feature suggestions are welcome! Fork the repo, create a branch, ensure all 439 tests pass, and open a PR.
 
-## Author
+## Author & Links
 
 Built by [Ömer Özbay](https://gucluyumhe.dev) ([@sandrotonal](https://github.com/sandrotonal)).
+
+- **Project Showcase:** [gucluyumhe.dev/projects/13](https://gucluyumhe.dev/projects/13)
+- **Technical Deep-Dive (Medium):** [Building Pulse: Bringing a Liquid Glass Dynamic Island to Windows with GPU Composition Springs](https://medium.com/dispatch-magazine/building-pulse-bringing-a-liquid-glass-dynamic-island-to-windows-with-gpu-composition-spring-c251b15c9f72)
 
 ## License
 

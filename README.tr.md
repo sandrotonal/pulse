@@ -154,9 +154,12 @@ dotnet publish src/Pulse/Pulse.csproj -c Release -r win-x64 -o ./publish
 
 ---
 
-## Geliştirici
+## Geliştirici & Bağlantılar
 
 [Ömer Özbay](https://gucluyumhe.dev) ([@sandrotonal](https://github.com/sandrotonal)) tarafından geliştirilmiştir.
+
+- **Proje Vitrini:** [gucluyumhe.dev/projects/13](https://gucluyumhe.dev/projects/13)
+- **Teknik Yazı (Medium):** [Building Pulse: Bringing a Liquid Glass Dynamic Island to Windows with GPU Composition Springs](https://medium.com/dispatch-magazine/building-pulse-bringing-a-liquid-glass-dynamic-island-to-windows-with-gpu-composition-spring-c251b15c9f72)
 
 ## Lisans
 
