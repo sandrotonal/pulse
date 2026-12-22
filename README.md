@@ -106,10 +106,12 @@ Media controls, synced lyrics, Pomodoro focus timer, file drop shelf, and system
 
 ## Quick Start
 
-### Option 1: Portable Executable (Recommended)
-1. Download **`Pulse.exe`** from [GitHub Releases (Latest)](https://github.com/sandrotonal/pulse/releases/latest).
-2. Move it to a permanent folder (e.g., `%LOCALAPPDATA%\Programs\Pulse\`) and launch it.
-3. Click the **globe toggle (`TR | EN`)** in Settings header or **System → Language** to switch languages live.
+### Option 1: Portable Download (Recommended)
+Both downloads are **100% self-contained** (they bundle the .NET 9 and Windows App SDK runtimes — no separate install required):
+- **Smaller download (`~93 MB`):** Download [`Pulse-win-x64.zip`](https://github.com/sandrotonal/pulse/releases/download/v2.6.0/Pulse-win-x64.zip), extract, and run `Pulse.exe`.
+- **Simplest one-file launch (`~239 MB`):** Download [`Pulse.exe`](https://github.com/sandrotonal/pulse/releases/download/v2.6.0/Pulse.exe) directly and run it — no extraction needed.
+
+Move the app to a permanent folder (e.g., `%LOCALAPPDATA%\Programs\Pulse\`) and click the **globe toggle (`TR | EN`)** in Settings header or **System → Language** to switch languages live.
 
 ### Option 2: Scoop Manifest
 A ready-to-use Scoop manifest is included at [`packaging/scoop/pulse.json`](packaging/scoop/pulse.json):
